@@ -6,26 +6,32 @@ export default class PO {
     constructor(config) {
         this.living = 0;
         this.life = setInterval(() => {
-            this.living += 0.1;
-        }, this.config.lifespan);
+            if (this.living >= 1) {
+                this.living += 0.01;
+            } else {
+                clearInterval(this.life);
+            }
+        }, config.lifespan / 100);
         this.config = config;
     }
 
-    move() {
+    __move() {
         this.config.x += Math.cos(this.config.vel);
         this.config.y -= Math.sin(this.config.vel);
         this.config.vel += this.config.a(this.living);
     }
+
+    __rotate() {
+        this.config.rad += this.config.rotation(this.living);
+    }
     
-    draw() {
-        if (this.config.drawFunc) {
-            this.config.drawFunc.call(this.config);
-        };
-        
+    __draw() {
+        this.config.drawFunc();       
     }
 
     update() {
-        this.move();
-        this.draw();
+        this.__move();
+        this.__rotate();
+        this.__draw();
     }
 }

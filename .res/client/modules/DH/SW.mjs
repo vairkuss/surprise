@@ -12,22 +12,29 @@ class AP { // Action Plotter
     }
     
     plot(trigger, func) {
-        const expr = new RegExp(String.raw`(?<!\\)${trigger}(.+[^${trigger}])$`);
+        const expr = new RegExp(String.raw`(?<!\\)${trigger}(.*?)(?:${trigger}|$)`);
         this.plots.push({ trigger, expr, func });
     }
     
-    checkPlotted(uncovered) {
-        return this.plots.some(({ trigger, expr, func }) => {
-            const content = uncovered.slice(0, -1).match(expr)?.at(1) ?? "";
-            const firing = uncovered.endsWith(trigger);
-            const next = uncovered.length;
-            if (content && firing) {
-                console.log({ content, firing, next })
-                this.text = this.text.replace(expr, (_, cut) => `.${cut}.`);
+    checkPlotted(discovered) {
+        this.plots.forEach(({ trigger, expr, func }) => {
+            if (discovered.endsWith(trigger)) {
+                const content = this.text.match(expr)[1];
+                this.__next = (discovered + content).length + 1;
+                func(content, this.__next);
+                this.text = this.text.replace(expr, () => `.${content}.`);
+                for (let i = discovered.length; i < this.__next - 1; i++) {
+                    const cancelCall = `swCancel${i}:${this.detail.replica}`;
+                    signal.dispatchEvent(new Event(cancelCall));
+                }
             }
-            console.log({func: func(content, firing, next), acting: (content && firing)})
-            return func(content, firing, next) ?? (content && firing);
         });
+    }
+
+    get next() {
+        const next = this.__next;
+        this.__next = null;
+        return next;
     }
 }
 
@@ -61,21 +68,21 @@ class TS { // Trigger Storage
     __KEYS = [];
         
     add(tag, trigger, key) {
-        const term = (ref, processed) => {
+        const term = (last, discovered) => {
             return trigger.constructor.name === "RegExp"
-                ? processed.match(trigger) != null
+                ? discovered.match(trigger) != null
                 : typeof trigger === "function"
-                ? trigger(this, ref, processed)
-                : trigger.includes(ref);
+                ? trigger(this, last, discovered)
+                : trigger.includes(last);
         }
         this[key] = { tag, term };
         this.__KEYS.push(key);
     }
     
-    protruct(ref, processed) {
+    protruct(last, discovered) {
         return this.__KEYS.reduce((pv, key) => {
             const { tag, term } = this[key];
-            const value = term(ref, processed);
+            const value = term(last, discovered);
             pv.add(tag, key, value);
             return pv;
         }, new PV());
@@ -115,23 +122,15 @@ export default class SW { // Speech Writer
     
     #plotActions() {
         this.ap = new AP(this.detail);
-        this.ap.plot('©', (pose, firing) => {
-            if (firing) {
-                this.sb.char.pose = pose;
-            }
+        this.ap.plot('√', skipped => {
+            this.sb.text += skipped;
         });
-        this.ap.plot('¥', (csv, firing, next) => {
-            if (!csv) return;
-            if (!firing) {
-                new Promise(res => {
-                    this.#callNext(next)
-                    res();
-                });
-                return true;
-            }
+        this.ap.plot('©', pose => {
+            this.sb.char.pose = pose;
+        });
+        this.ap.plot('¥', (csv, next) => {
             const [name, pose] = csv.split(':');
             const char = CO.find(name);
-            if (!char) return;
             this.sb.char.talking = false;
             const text = this.detail.text.slice(next);
             char.say(text, pose, this.detail.replica);
@@ -139,8 +138,8 @@ export default class SW { // Speech Writer
                 const callCancel = `swCancel${i}:${this.detail.replica}`;
                 signal.dispatchEvent(new Event(callCancel));
             }
-            SB.getByChar(char).writer.pending = this.pending;
-            this.pending = [];
+            SB.getByChar(char).writer.callbacks = this.callbacks;
+            this.callbacks = [];
             this.detail = null;
         });
     }
@@ -190,24 +189,25 @@ export default class SW { // Speech Writer
         });
     }
     
-    #processChar(uncovered) {
-        if (this.ap.checkPlotted(uncovered)) {
-            return this.#callNext(uncovered.length);
+    #processChar(processed) {
+        this.ap.checkPlotted(processed)
+        if (this.ap.next) {
+            return this.#callNext(this.ap.next);
         }
-        const [processed, ref] = uncovered.match(/(.*)(.)$/s).slice(1);
+        const [discovered, last] = processed.match(/(.*)(.)$/s).slice(1);
         let wait = 1 / this.frequency;
-        const escaped = processed.endsWith('\\');
-        const meta = "\\¥©®✓•§°√|¢π∆".includes(ref);
+        const escaped = discovered.endsWith('\\');
+        const meta = "\\¥©®✓•§°√¢π∆".includes(last);
         if (!escaped && meta) {
-            const pv = this.ts.protruct(ref, processed);
+            const pv = this.ts.protruct(last, discovered);
             this.tr.apply(pv);
             const skip = pv.skip.some;
             const { stutter, pause } = pv.time;
             wait *= !skip * ((stutter * 4) + (pause * 8));
         } else {
-            this.sb.text += ref;
+            this.sb.text += last;
         }
-        setTimeout(() => this.#callNext(uncovered.length), wait * 1000);
+        setTimeout(() => this.#callNext(discovered.length), wait * 1000);
     }
     
     #callNext(i) {
@@ -244,11 +244,11 @@ export default class SW { // Speech Writer
     get writing() { return this.detail != null }
     
     writeReplica(text, replica) {
+        this.callbacks = [];
+        this.detail = { text, replica };
+        this.frequency = 20;
         this.sb.text = '';
         this.sb.lifes = 2;
-        this.frequency = 20;
-        this.pending = [];
-        this.detail = { text, replica };
         this.#plotActions();
         this.#storeTriggers();
         this.#assignFuncs();
@@ -265,14 +265,14 @@ export default class SW { // Speech Writer
             this.sb.className = "sb-body";
             this.sb.char.talking = false;
             this.detail = null;
-            this.pending.forEach(func => func());
+            this.callbacks.forEach(func => func());
         }, { once: 1 })
         this.#callNext(0);
     }
 
     onWriteEnd(func) {
         if (this.writing) {
-            this.pending.push(func);
+            this.callbacks.push(func);
         } else {
             func();
         }
