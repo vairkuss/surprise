@@ -23,10 +23,7 @@ class AP { // Action Plotter
                 this.__next = (discovered + content).length + 1;
                 func(content, this.__next);
                 this.text = this.text.replace(expr, () => `.${content}.`);
-                for (let i = discovered.length; i < this.__next - 1; i++) {
-                    const cancelCall = `swCancel${i}:${this.detail.replica}`;
-                    signal.dispatchEvent(new Event(cancelCall));
-                }
+                return true;
             }
         });
     }
@@ -122,9 +119,6 @@ export default class SW { // Speech Writer
     
     #plotActions() {
         this.ap = new AP(this.detail);
-        this.ap.plot('√', skipped => {
-            this.sb.text += skipped;
-        });
         this.ap.plot('©', pose => {
             this.sb.char.pose = pose;
         });
@@ -189,85 +183,66 @@ export default class SW { // Speech Writer
         });
     }
     
-    #processChar(processed) {
-        this.ap.checkPlotted(processed)
-        if (this.ap.next) {
-            return this.#callNext(this.ap.next);
-        }
-        const [discovered, last] = processed.match(/(.*)(.)$/s).slice(1);
-        let wait = 1 / this.frequency;
-        const escaped = discovered.endsWith('\\');
-        const meta = "\\¥©®✓•§°√¢π∆".includes(last);
-        if (!escaped && meta) {
-            const pv = this.ts.protruct(last, discovered);
-            this.tr.apply(pv);
-            const skip = pv.skip.some;
-            const { stutter, pause } = pv.time;
-            wait *= !skip * ((stutter * 4) + (pause * 8));
-        } else {
-            this.sb.text += last;
-        }
-        setTimeout(() => this.#callNext(discovered.length), wait * 1000);
-    }
-    
-    #callNext(i) {
-        const replica = this.detail.replica;
-        if (i >= this.detail.text.length) {
-            const writeEnd = new Event(`swWriteEnd:${replica}`);
-            signal.dispatchEvent(writeEnd);
-        } else {
-            if (this.detail.text[i + 1] !== '§') {
-                this.sb.char.talking = true;
-            }
-            const call = `swWrite${i + 1}:${replica}`;
-            const callEvent = new CustomEvent(call, this);
-            signal.dispatchEvent(callEvent);
-        }
-        const cancelPrevious = new Event(`swCancel${i}:${replica}`);
-        signal.dispatchEvent(cancelPrevious);
-    }
-    
     #boost(signature) {
         if (this.paused) return;
         this.frequency *= 2;
         body.removeEventListener("click", signature, true);
     }
 
-    #writeChar(e, i) {
-        if (this.writing) {
-            const current = e.detail.text.slice(0, i);
-            return this.#processChar(current);
+    async #processChunks(chunks, processed=[]) {
+        if(!chunks.length) return;
+        const chunk = chunks.shift();
+        this.ap.checkPlotted(chunk);
+        if (!this.ap.next) {
+            const last = processed.at(-1);
+            let wait = 1 / this.frequency;
+            const escaped = processed.at(-1).endsWith('\\');
+            const meta = "\\¥©®✓•§°¢π∆".includes(last);
+            if (!escaped && meta) {
+                const pv = this.ts.protruct(last);
+                this.tr.apply(pv);
+                const skip = pv.skip.some;
+                const { stutter, pause } = pv.time;
+                wait *= !skip * ((stutter * 4) + (pause * 8));
+            } else {
+                this.sb.text += last;
+            }
         }
-        this.#callNext(i);
+        
+        return new Promise(res => {
+            setTimeout(() => {
+                res(this.#processChunks(chunks, processed.concat(chunk)));
+            }, wait * 1000);
+        });
     }
-
-    get writing() { return this.detail != null }
     
-    writeReplica(text, replica) {
-        this.callbacks = [];
-        this.detail = { text, replica };
-        this.frequency = 20;
+    writeReplica(text) {
         this.sb.text = '';
         this.sb.lifes = 2;
+        this.frequency = 20;
+        this.callbacks = [];
+        this.writing = true;
+
         this.#plotActions();
         this.#storeTriggers();
         this.#assignFuncs();
+        
         const boost = () => this.#boost(boost);
         body.addEventListener("click", boost, true);
-        for (let i = 0; i <= text.length; i++) {
-            const writeChar = e => this.#writeChar(e, i)
-            signal.addEventListener(`swWrite${i}:${replica}`, writeChar, { once: 1 });
-            signal.addEventListener(`swCancel${i}:${replica}`, () => {
-                signal.removeEventListener(`swWrite${i}:${replica}`, writeChar, { once: 1 });
-            }, { once: 1 });
-        };
-        signal.addEventListener(`swWriteEnd:${replica}`, () => {
+        
+        const chunks = text.match(/(?<=^|[^\\]?√).*(?=√|$)/g)
+            .slice(1, -2)
+            .flatMap((x, i) => i % 2 ? x : x.split(''))
+            .filter(Boolean);
+
+        this.#processChunks(chunks);
+
+        Promise.all(processes).then(() => {
             this.sb.className = "sb-body";
             this.sb.char.talking = false;
-            this.detail = null;
+            this.writing = false;
             this.callbacks.forEach(func => func());
-        }, { once: 1 })
-        this.#callNext(0);
+        });
     }
 
     onWriteEnd(func) {

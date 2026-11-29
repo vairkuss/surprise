@@ -1,0 +1,65 @@
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="500" height="500"
+    viewBox="0 0 16 16">
+    <defs>
+
+        <radialGradient id="page-texture-grad">
+            <stop offset="0.4"/>
+            <stop offset="1" stop-color="#ffe7ee"/>
+        </radialGradient>
+        
+        <filter
+            id="page-texture-filt"
+            x="-50%" y="-50%" width="200%" height="200%"
+            filterUnits="objectBoundingBox"
+            color-interpolation-filters="sRGB">
+        
+            <feTurbulence
+            width="16" height="16"
+                numOctaves="10"
+                seed="714825285"
+                baseFrequency="0.0825 0.0714825285"
+                stitchTiles="stitch"
+                result="turb">
+                <animate
+                    attributeName="seed"
+                    values="714;825;285"
+                    dur="82.5s"
+                    repeatCount="indefinite"/>
+            </feTurbulence>
+        
+            <feTile
+                in="turb"
+                x="0" y="0" width="50%" height="50%"
+                result="turb-tile"/>
+        
+            <feDisplacementMap
+                in2="turb-tile"
+                in="SourceGraphic"
+                scale="12"
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="disp"/>
+
+        </filter>
+        
+        
+        <pattern
+            id="page-texture-patt"
+            patternUnits="userSpaceOnUse"
+            width="8" height="8">
+            <rect
+                width="100%" height="100%"
+                fill="url(#page-texture-grad)"
+                filter="url(#page-texture-filt)"/>
+        </pattern>
+    
+    </defs>
+    
+    <rect
+        width="16" height="16"
+        opacity="1"
+        fill="url(#page-texture-patt)"/>
+
+</svg>
