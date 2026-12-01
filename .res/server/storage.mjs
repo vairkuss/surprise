@@ -147,7 +147,6 @@ export default class DS { // Data Storage
             data.replicas = JSON.stringify(replicas);
             const charRegex = /<div id="(.*?)" class="character">/g;
             const chars = [...page.data.matchAll(charRegex)].map(x => x[1]) ?? [];
-            console.debug(chars)
             const sprites = chars.reduce((sprites, char) => {
                 sprites[char] = this.sprites[char];
                 return sprites;

@@ -1,9 +1,12 @@
 /* Particle Object */
 
+import PA from "./PA.mjs";
+
 
 export default class PO {
     
     constructor(config) {
+        this.lifespan = (Math.random() * 2 - 1) * Math.random()
         this.living = 0;
         this.life = setInterval(() => {
             if (this.living >= 1) {

@@ -30,7 +30,7 @@ export default class PG { // Particle Generator
     }
 
     static init() {
-        window.addPG = config => new PG(config);
+        window.mkpg = config => new PG(config);
     }
     
     constructor(config) {
@@ -51,9 +51,9 @@ export default class PG { // Particle Generator
     }
     
     render() {
-        this.particles.forEach(particle => {
-            particle.draw();
-        });
+        for (const po of this.particles) {
+            po.draw();
+        };
     }
     
     remove() {
