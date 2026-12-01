@@ -1,67 +1,48 @@
 /* Function Generator */
 
 
-export class PA { // Polynomial Approximator 
+export class PA { // Polynomial Approximation 
 
     constructor(points) {
         const matrix = this.__pointsToMatrix(points);
-        const sorted = this.__sortMatrix(matrix);
-        const calculated = this.__gaussianAlg(sorted);
-        this.factors = this.__estimateFactors(calculated);
+        matrix.sort((a, b) => b[0] - a[0]);
+        this.factors = this.__gaussJordan(matrix);
     }
 
     __pointsToMatrix(points) {
-        return points.map(([x, y], _, a) => {
-            const expos = a.map((_, i) => x ** i);
-            return expos.toReversed().concat(y);
+        return points.map(([x, y]) => {
+            const expos = points.map((_, i) => {
+                return x ** (points.length - i - 1);
+            });
+            return expos.concat(y);
         });
     }
     
-    __sortMatrix(matrix) {
-        return matrix.reduce((sorted, _, i) => {
-            const candidates = matrix.filter(row => {
-                const clear = row.slice(i, -1).every(Boolean);
-                const unique = !sorted.includes(row);
-                return clear && unique;
-            });
-            if (!candidates.length) return sorted;
-            for (let j = -2; -j <= matrix.length - i; j--) {
-                candidates.sort((a, b) => a.at(j) - b.at(j));
-            }
-            return sorted.concat(candidates);
-        }, []);
-    }
-    
-    __gaussianAlg(matrix) {
-        for (let stair = 0; stair < matrix.length - 1; stair++) {
-            for (let current = stair + 1; current < matrix.length; current++) {
-                if (!matrix[current][stair]) continue;
-                const k = matrix[current][stair] / matrix[stair][stair];
-                for (let cell = stair; cell < matrix.length + 1; cell++) {
-                    matrix[current][cell] -= matrix[stair][cell] * k;
+    __gaussJordan(matrix) {
+        for (let stair = 0; stair < matrix.length; stair++) {
+            for (let row = 0; row < matrix.length; row ++) {
+                const factor = matrix[stair][stair];
+                if (row === stair) {
+                    for (let i = 0; i <= matrix.length; i++) {
+                        matrix[row][i] /= factor;
+                    }
+                } else {
+                    const bias = matrix[row][stair] / factor;
+                    for (let i = 0; i <= matrix.length; i++) {
+                        matrix[row][i] -= matrix[stair][i] * bias;
+                    }
                 }
             }
         }
-        return matrix;
-    }
-    
-    __estimateFactors(matrix) {
-        return matrix.toReversed().reduce((keys, row) => {
-            const y = row.pop();
-            const k = row.at(-keys.length - 1);
-            const toOtherSide = keys.reduce((sum, key, i) => {
-                return sum + key * row.at(-i - 1);
-            }, 0);
-            return keys.concat((y - toOtherSide) / k);
-        }, []);
+        return matrix.map(row => +row.at(-1).toFixed(5));
     }
 
-    f(x) {
+    fn(x) {
         const sum = this.factors.reduce((sum, k, i) => {
             return sum + k * (x ** i);
         }, 0);
         console.log(sum);
-        return parseFloat(sum.toFixed(5));
+        return +sum.toFixed(5);
     }
 }
 
@@ -71,7 +52,7 @@ export default class FG {
     constructor(points) {
         this.__points = points;
         const pa = new PA(points);
-        this.f = pa.f.bind(pa);
+        this.f = pa.fn.bind(pa);
     }
     
     get __biased() {
@@ -91,7 +72,7 @@ export default class FG {
         const biased = this.__biased;
         const pa = new PA(biased);
         console.log({ biased, pa, fg: this });
-        return pa.f.bind(pa);
+        return pa.fn.bind(pa);
     }
 }
 

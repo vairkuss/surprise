@@ -153,8 +153,7 @@ export default class SW { // Speech Writer
         this.ts.add("skip", '∆', "jump");
         this.ts.add("time", "§~", "pause");
         this.ts.add("time", "•!?-.,);3", "stutter");
-        this.ts.add("misc", '®', "interrupt");
-        this.ts.add("misc", '✓', "hit");
+        this.ts.add("misc", '®', "hit");
     }
         
     #assignFuncs() {
@@ -175,12 +174,6 @@ export default class SW { // Speech Writer
             setTimeout(() => this.paused = false, cooldown * 1000);
         });
         this.tr.misc.hit(() => this.sb.hit());
-        this.tr.misc.interrupt(() => {
-            this.sb.char.pose = "shocked";
-            this.tr.pause();
-            this.sb.remove();
-            this.#callNext(this.detail.text.length);
-        });
     }
     
     #boost(signature) {
