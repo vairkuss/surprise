@@ -9,28 +9,32 @@ export default class PG { // Particle Generator
     static canvas = document.querySelector("#particles");
     static ctx = this.canvas.getContext("2d");
     static generators = [];
+    static fps = 60;
 
-    static get w() {
-        this.canvas.getAttribute("width");
-    }
+    // static get w() {
+    //     this.canvas.getAttribute("width");
+    // }
     
-    static get h() {
-        this.canvas.getAttribute("height");
-    }
+    // static get h() {
+    //     this.canvas.getAttribute("height");
+    // }
+    // window.viewport?
 
     static pause() {
-        if (this.interval == null) {
-            this.interval = setInterval(() => {
+        if (this.render == null) {
+            this.render = setInterval(() => {
                 this.generators.forEach(pg => pg.render());
-            }, 1/60 * 1000);
+            }, 1 / this.fps * 1000);
         } else {
-            clearInterval(this.interval);
-            this.interval = null;    
+            clearInterval(this.render);
+            this.render = null;    
         }
     }
 
     static init() {
-        window.mkpg = config => new PG(config);
+        this.pause();
+        window.pg.add = config => new this.prototype.constructor(config);
+        window.pg.list = () => this.generators;
     }
     
     constructor(config) {
@@ -40,7 +44,8 @@ export default class PG { // Particle Generator
     }
     
     spawn() {
-        const po = new PO(this.config);
+        const defined = this.config.define(this.ctxg);
+        const po = new PO(defined);
         this.particles.push(po);
         setTimeout(() => {
             poId = this.particles.findIndex(po);
@@ -52,7 +57,7 @@ export default class PG { // Particle Generator
     
     render() {
         for (const po of this.particles) {
-            po.draw();
+            po.update;
         };
     }
     
