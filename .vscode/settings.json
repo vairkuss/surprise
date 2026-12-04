@@ -1,0 +1,6 @@
+{
+    "workbench.startupEditor": "none",
+    "workbench.sideBar.location": "left",
+    "workbench.secondarySideBar.defaultVisibility": "hidden",
+    "chat.disableAIFeatures": true
+}

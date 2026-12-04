@@ -28,7 +28,7 @@ const SERVER = http.createServer(async (req, res) => {
     
     switch(req.url) {
         case "/favicon.ico":
-            rr.end();
+            rr.sendText("no favicon");
         break;
             
         case "/":
@@ -84,7 +84,7 @@ const SERVER = http.createServer(async (req, res) => {
             req.on("end", () => {
                 const save = JSON.parse(body);
                 DS.writeSave(save);
-                rr.end();
+                rr.sendText("save updated");
             });
         break;
             

@@ -33,6 +33,7 @@ export default class PG { // Particle Generator
 
     static init() {
         this.pause();
+        window.pg = {};
         window.pg.add = config => new this.prototype.constructor(config);
         window.pg.list = () => this.generators;
     }

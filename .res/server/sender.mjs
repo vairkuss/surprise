@@ -10,6 +10,7 @@ const MIME_TYPES = {
     js: "text/javascript",
     mjs: "text/javascript",
     json: "application/json",
+    glb: "model/gltf-binary",
     png: "image/png",
     svg: "image/svg+xml",
     mp3: "audio/mp3",
@@ -45,18 +46,6 @@ export default class RR { // Request Responder
     }
     
     end() {
-        this.sendText('');
+        this;
     }
-    
-    // sendLog({ pathname, args, caller }) {
-    //     const timestamp = Date.now();
-    //     const logTime = new Date(timestamp).toLocaleTimeString("en-GB");
-    //     console.debug(`\n$ [${logTime}] <LOG> ${pathname}\n${caller}:`);
-    //     for (const arg of args) {
-    //         console.debug("$\t", arg);
-    //     }
-    //     console.log();
-    //     this.res.statusCode = 200;
-    //     this.res.end();
-    // }
 }
