@@ -5,15 +5,15 @@
     
     <div id="projector" class="hidden">
         <div id="blanket" class="frame"></div>
-        <div id="control"></div>
+        <div id="panel"></div>
     </div>
     
-    <div id="audio">
+    <div id="shelf">
         <div id="cartriges"></div>
         <div id="console"></div>
     </div>
     
-    <div id="video" class="hidden">
+    <div id="vhs" class="hidden">
         <ul id="cassettes"></ul>
         <div id="player" class="mid bot">
             <canvas id="screen" width="960" height="540"></canvas>
