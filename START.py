@@ -75,7 +75,8 @@ def try_to_connect(host: str, port: int, timeout: float) -> None:
                 raise SystemExit(GO_BACK + "> User interrupted")
         except OSError:
             raise SystemExit(GO_BACK + "> Port occupied")
-    raise SystemExit(GO_BACK + "> Connection failed due to timeout")
+    if not succeed:
+        raise SystemExit(GO_BACK + "> Connection failed due to timeout")
 
 
 def open_in_browser(url: str) -> None:

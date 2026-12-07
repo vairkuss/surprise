@@ -121,5 +121,5 @@ DS.load(fl);
 SERVER.listen(PORT, () => {
     const timestamp = Date.now();
     const launchingTime = new Date(timestamp).toLocaleTimeString("ru-RU");
-    console.log(`\n$ [${launchingTime}] Server listening`);
+    console.log(`\n$ [${launchingTime}] Server listening on port ${PORT}`);
 });
