@@ -6,8 +6,8 @@ import CO from "./CO.mjs";
 
 class AP { // Action Plotter
 
-    constructor(detail) {
-        this.text = detail.text;
+    constructor(text) {
+        this.text = text;
         this.plots = [];
     }
     
@@ -118,7 +118,7 @@ export default class SW { // Speech Writer
     constructor(sb) { this.sb = sb }
     
     #plotActions() {
-        this.ap = new AP(this.detail);
+        this.ap = new AP(this.writing);
         this.ap.plot('©', pose => {
             this.sb.char.pose = pose;
         });
@@ -126,15 +126,12 @@ export default class SW { // Speech Writer
             const [name, pose] = csv.split(':');
             const char = CO.find(name);
             this.sb.char.talking = false;
-            const text = this.detail.text.slice(next);
-            char.say(text, pose, this.detail.replica);
-            for (let i = next; i < this.detail.text.length; i++) {
-                const callCancel = `swCancel${i}:${this.detail.replica}`;
-                signal.dispatchEvent(new Event(callCancel));
-            }
-            SB.getByChar(char).writer.callbacks = this.callbacks;
+            const text = this.text.slice(next);
+            char.say(text, pose);
+            const follower = SB.getByChar(char);
+            follower.writer.callbacks = this.callbacks;
             this.callbacks = [];
-            this.detail = null;
+            this.text = '';
         });
     }
     
@@ -182,6 +179,7 @@ export default class SW { // Speech Writer
         body.removeEventListener("click", signature, true);
     }
 
+    // process one chunk
     async #processChunks(chunks, processed=[]) {
         if(!chunks.length) return;
         const chunk = chunks.shift();
@@ -214,7 +212,7 @@ export default class SW { // Speech Writer
         this.sb.lifes = 2;
         this.frequency = 20;
         this.callbacks = [];
-        this.writing = true;
+        this.writing = text;
 
         this.#plotActions();
         this.#storeTriggers();
@@ -228,7 +226,7 @@ export default class SW { // Speech Writer
             .flatMap((x, i) => i % 2 ? x : x.split(''))
             .filter(Boolean);
 
-        this.#processChunks(chunks);
+        const processes = this.#processChunks(chunks);
 
         Promise.all(processes).then(() => {
             this.sb.className = "sb-body";
