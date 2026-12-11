@@ -1,26 +1,26 @@
-# Usage:
+# **SURPRISE**
 
-### Basics
+This is a web-application made for Infilaxy (AKA Samine825).
+Runs on **NodeJS** server. Use */surprise.sh* to start.
 
-- Use `bash surprise` to **start the server** on port <a href="http://localhost:7148/">**7148**</a>.<br/>
-*Opens main page in default browser by default.*
+## Usage:
 
-### Advanced
+- `bash surprise.sh [...OPTIONS]`: **start server on port <a href="http://localhost:7148/">7148</a>**.<br/>
+*Opens main page in default browser*
 
-- Use `bash surprise -l` flag to start server **without opening browser**.<br/>
-*Was used in the deelopment*
+### Options:
 
-- Use `bash surprise -t` flag to **change connection timeout**.<br/>
-*Might be useful on slower devices*
+- `-l`: start server **without opening browser**.<br/>
+*Used in development*
 
-- Use `bash surprise -p [PORT]` parameter to run server on a **different port**.<br/>
-*Might be used when the default port is occupied*
+- `-p PORT`: **specify port**.<br/>
+*When default port occupied*
 
-- See help: `bash surprise -h`
+- `-h`: **get this manual**.
 
 
-# Dependencies:
+## Dependencies:
 
-- **NodeJS** - run server
+- **NodeJS**: run server
 
-- **ThreeJS** - 3D on the website
+- **ThreeJS**: 3D on the website
