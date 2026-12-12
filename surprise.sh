@@ -7,31 +7,43 @@ while [ -L "$SOURCE" ]; do
     SOURCE="$( readlink -- "$SOURCE" )"
     [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
 done
-cd -- "$( dirname -- "$SOURCE" )" || exit 1
+cd -- "$( dirname -- "$SOURCE" )/.res" || exit 1
+
+
+print_help() {
+sed -E 's/\*\*SURPRISE\*\*/\nSURPRISE/
+            s/^\*|- /\t/g
+            s/&emsp;/  /g
+            s/<[^>]*>|\*|#+ //g' ../README.md
+    exit 0
+}
 
 # process arguments
-while getopt ":hlp:" opt; do 
-    case opt in
-        h ) sed -E 's/<[^>]*>|\*{1,2}|[#]+ |`//g' README.md;;
-        l ) l=true;;
-        p ) PORT=$OPTARG;;
+PORT=7148
+while getopts ":hlp:" opt; do 
+    case $opt in
+        h) print_help;;
+        l) l=true ;;
+        p) PORT=$OPTARG ;;
     esac
 done
 
 # start server
-node "./.res/server/server.js" "localhost" $PORT &
+node "./server/server.js" "localhost" $PORT &
 SERVER_PID=$!
 
 # kill server on exit
-trap 'kill "$SERVER_PID"; wait "$SERVER_PID"' EXIT
+trap 'kill "$SERVER_PID" 2>/dev/null; wait "$SERVER_PID"' EXIT
 
 # open browser
 if [ -z $l ]; then
-    URL="http://127.0.0.1:${PORT:-7148}/25285"
-    if [ -n $TERMUX_VERSION ]; then 
-        termux-open $URL
-    else
+    URL="http://127.0.0.1:$PORT/25285"
+    if [[ "$OSTYPE" == "linux-gnu" ]]; then
         xdg-open $URL
+    elif [[ "$OSTYPE" == "msys" ]]; then
+        start $URL
+    elif [[ "$OSTYPE" == "linux-android" ]] && [ -v "$TERMUX_VERSION" ]; then
+        termux-open $URL
     fi
 fi
 

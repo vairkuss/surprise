@@ -1,26 +1,33 @@
 # **SURPRISE**
 
-This is a web-application made for Infilaxy (AKA Samine825).
-Runs on **NodeJS** server. Use */surprise.sh* to start.
+This app is a present for a very special person.<br/>
+All assets in this repo belong to <a href="https://infilaxy.root.sx">Infilaxy</a>.
+
+
+## In project root:
+- `bash add_path.sh`&emsp;->&emsp;set up `surprise.sh` as a path variable.
+- `bash remove_path.sh`&emsp;->&emsp;remove path variable.
+- `bash surprise.sh`&emsp;->&emsp;launch server without path variable.
+
 
 ## Usage:
 
-- `bash surprise.sh [...OPTIONS]`: **start server on port <a href="http://localhost:7148/">7148</a>**.<br/>
+- `surprise [...OPTIONS]`&emsp;->&emsp;start server on port <a href="http://localhost:7148/">7148</a><br/>
 *Opens main page in default browser*
 
-### Options:
+## Options:
 
-- `-l`: start server **without opening browser**.<br/>
+- `-h`&emsp;->&emsp;get this manual
+
+- `-l`&emsp;->&emsp;start server without opening browser<br/>
 *Used in development*
 
-- `-p PORT`: **specify port**.<br/>
+- `-p PORT`&emsp;->&emsp;specify port<br/>
 *When default port occupied*
-
-- `-h`: **get this manual**.
 
 
 ## Dependencies:
 
-- **NodeJS**: run server
+- `NodeJS`&emsp;->&emsp;run server
 
-- **ThreeJS**: 3D on the website
+- `ThreeJS`&emsp;->&emsp;render 3D scenes
