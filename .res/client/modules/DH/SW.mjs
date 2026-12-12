@@ -16,6 +16,7 @@ class AP { // Action Plotter
         this.plots.push({ trigger, expr, func });
     }
     
+    // TODO track and tweak source of discovered
     checkPlotted(discovered) {
         this.plots.forEach(({ trigger, expr, func }) => {
             if (discovered.endsWith(trigger)) {
@@ -28,7 +29,8 @@ class AP { // Action Plotter
         });
     }
 
-    get next() {
+    // TODO refactor into plain attribute
+    get readingPlot() {
         const next = this.__next;
         this.__next = null;
         return next;
@@ -180,30 +182,35 @@ export default class SW { // Speech Writer
     }
 
     // process one chunk
-    async #processChunks(chunks, processed=[]) {
-        if(!chunks.length) return;
-        const chunk = chunks.shift();
-        this.ap.checkPlotted(chunk);
-        if (!this.ap.next) {
-            const last = processed.at(-1);
-            let wait = 1 / this.frequency;
-            const escaped = processed.at(-1).endsWith('\\');
-            const meta = "\\¥©®✓•§°¢π∆".includes(last);
-            if (!escaped && meta) {
-                const pv = this.ts.protruct(last);
-                this.tr.apply(pv);
-                const skip = pv.skip.some;
-                const { stutter, pause } = pv.time;
-                wait *= !skip * ((stutter * 4) + (pause * 8));
-            } else {
-                this.sb.text += last;
-            }
-        }
+    #processChunk(chunks, processed=[], promises, wait=0) {
         
+        // return Array<Promise>, push promises recursively
         return new Promise(res => {
-            setTimeout(() => {
-                res(this.#processChunks(chunks, processed.concat(chunk)));
-            }, wait * 1000);
+            const promise = this.#processChunk(chunks, processed.concat(chunk), promises, wait);
+            if (promise) promises.push(promise);
+            if(chunks.length) {
+                setTimeout(() => {
+                    const chunk = chunks.shift();
+                    this.ap.checkPlotted(chunk);
+                    if (!this.ap.readingPlot) {
+                        const last = processed.at(-1);
+                        let chunkDur = 1 / this.frequency;
+                        const escaped = last === '\\';
+                        const meta = "\\¥©®✓•§°¢π∆".includes(last);
+                        if (!escaped && meta) {
+                            const pv = this.ts.protruct(last);
+                            this.tr.apply(pv);
+                            const skip = pv.skip.some;
+                            const { stutter, pause } = pv.time;
+                            chunkDur *= !skip * ((stutter * 4) + (pause * 8));
+                        } else {
+                            this.sb.text += last;
+                        }
+                        wait += chunkDur * 1000;
+                    }
+                    res();
+                }, wait);
+            }
         });
     }
     
@@ -221,8 +228,7 @@ export default class SW { // Speech Writer
         const boost = () => this.#boost(boost);
         body.addEventListener("click", boost, true);
         
-        const chunks = text.match(/(?<=^|[^\\]?√).*(?=√|$)/g)
-            .slice(1, -2)
+        const chunks = text.split('√')
             .flatMap((x, i) => i % 2 ? x : x.split(''))
             .filter(Boolean);
 
