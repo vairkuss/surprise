@@ -1,44 +1,44 @@
 /* Speech Writer */
 
-import SB from "./SB.mjs";
-import CO from "./CO.mjs";
+import SpeechBubble from "./SB.mjs";
+import CharacterObject from "./CO.mjs";
 
 
-class AP { // Action Plotter
+class PlotReactor {
 
-    constructor(text) {
-        this.text = text;
-        this.plots = [];
+    constructor() {
+        this.plots = {};
+        this.triggers = [];
+    }
+
+    add(trigger, func) {
+        this.plots[trigger] = { func, queue: [] };
+        this.triggers.push(trigger);
+    }
+ 
+    extractPlots(text) {
+        this.triggers.forEach(trigger => {
+            const expr = new RegExp(String.raw`(?<!\\)${trigger}(.*?)(?=${trigger}|$)`);
+            text = text.replace(expr, (_, content) => {
+                this.plots[trigger].queue.push(content);
+            });
+        });
+        return text;
     }
     
-    plot(trigger, func) {
-        const expr = new RegExp(String.raw`(?<!\\)${trigger}(.*?)(?:${trigger}|$)`);
-        this.plots.push({ trigger, expr, func });
-    }
-    
-    // TODO track and tweak source of discovered
-    checkPlotted(discovered) {
-        this.plots.forEach(({ trigger, expr, func }) => {
-            if (discovered.endsWith(trigger)) {
-                const content = this.text.match(expr)[1];
-                this.__next = (discovered + content).length + 1;
-                func(content, this.__next);
-                this.text = this.text.replace(expr, () => `.${content}.`);
+    checkPlotted(chunk) {
+        this.triggers.forEach(trigger => {
+            const { func, queue } = this.plots[trigger];
+            if (chunk === trigger) {
+                func(queue.shift());
                 return true;
             }
         });
     }
-
-    // TODO refactor into plain attribute
-    get readingPlot() {
-        const next = this.__next;
-        this.__next = null;
-        return next;
-    }
 }
 
 
-class TO { // Tag Object
+class TagObject {
 
     get some() {
         Object.values(this).every(Boolean)
@@ -52,17 +52,19 @@ class TO { // Tag Object
 }
 
 
-class PV { // Protructed Values
+class ProtructedValues {
     
     add(tag, key, value) {
-        if (!this[tag]) this[tag] = new TO();
+        if (!this[tag]) {
+            this[tag] = new TagObject();
+        }
         this[tag][key] = value;
         console.log(this)
     }
 }
 
 
-class TS { // Trigger Storage
+class TriggerStorage {
     
     __KEYS = [];
         
@@ -84,12 +86,12 @@ class TS { // Trigger Storage
             const value = term(last, discovered);
             pv.add(tag, key, value);
             return pv;
-        }, new PV());
+        }, new ProtructedValues());
     }
 }
 
 
-class TR { // Trigger Reactor
+class TriggerReactor {
     
     constructor(storage) {
         storage.__KEYS.forEach(key => {
@@ -115,22 +117,22 @@ class TR { // Trigger Reactor
 }
 
 
-export default class SW { // Speech Writer
+export default class SpeechWriter {
     
     constructor(sb) { this.sb = sb }
     
     #plotActions() {
-        this.ap = new AP(this.writing);
+        this.ap = new PlotReactor(this.writing);
         this.ap.plot('©', pose => {
             this.sb.char.pose = pose;
         });
         this.ap.plot('¥', (csv, next) => {
             const [name, pose] = csv.split(':');
-            const char = CO.find(name);
+            const char = CharacterObject.find(name);
             this.sb.char.talking = false;
             const text = this.text.slice(next);
             char.say(text, pose);
-            const follower = SB.getByChar(char);
+            const follower = SpeechBubble.getByChar(char);
             follower.writer.callbacks = this.callbacks;
             this.callbacks = [];
             this.text = '';
@@ -142,7 +144,7 @@ export default class SW { // Speech Writer
             return `${source}|${plot.expr.source}`;
         }, this.ap.plots[0].expr.source);
         const plotted = new RegExp(`(?:${source})`);
-        this.ts = new TS();
+        this.ts = new TriggerStorage();
         this.ts.add("skip", plotted, "plot")
         this.ts.add("skip", /[\s:]$/, "space");
         this.ts.add("skip", /°.$/, "pokeout");
@@ -156,7 +158,7 @@ export default class SW { // Speech Writer
     }
         
     #assignFuncs() {
-        this.tr = new TR(this.ts);
+        this.tr = new TriggerReactor(this.ts);
         this.tr.skip.jump(() => this.sb.jump());
         this.tr.skip.glitch(() => {
             const charGlitch = this.sb.char.el.matches(".glitch");

@@ -1,6 +1,6 @@
 /* Speech Bubble */
 
-import SW from "./SW.mjs"
+import SpeechWriter from "./SW.mjs"
 import { VSE, VPE } from "../PL/VE.mjs";
 
 
@@ -35,7 +35,7 @@ export default class SB { // Speech Bubble
         void this.body.offsetWidth;
         this.face = new Text();
         this.body.appendChild(this.face);
-        this.writer = new SW(this);
+        this.writer = new SpeechWriter(this);
         this.tail = new ST(this);
         this.#flyOut();
         this.#startDrawing();
