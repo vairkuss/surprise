@@ -4,31 +4,69 @@ import SpeechBubble from "./SB.mjs";
 import CharacterObject from "./CO.mjs";
 
 
-class PlotReactor {
+class TagStorage {
 
     constructor() {
-        this.plots = {};
-        this.triggers = [];
+        this.tags = [];
+        this.entries = {}
     }
 
+    add(tag, value) {
+        this.entries[tag] = value;
+        this.tags.push(tag);
+    }
+
+    static from(obj) {
+        return Object.keys(obj).reduce((ts, key) => {
+            ts.add(key, obj[key]);
+        }, new this.prototype.constructor());
+    }
+}
+
+
+class TriggerStorage extends TagStorage {
+        
+    add(tag, trigger) {
+        const term = trigger instanceof RegExp
+            ? processed => processed.match(trigger)
+            : processed => trigger.includes(processed[0]);
+        super.add(tag, func => {
+            if (typeof func !== "function") return term(func);
+            this.entries[tag] = processed => {
+                const fire = term(processed);
+                if (fire) func();
+                return fire;
+            }
+        });
+    }
+    
+    process(discovered) {
+        return this.tags.any(tag => {
+            return this.entries[tag](discovered);
+        });
+    }
+}
+
+
+class PlotStorage extends TagStorage {
+
     add(trigger, func) {
-        this.plots[trigger] = { func, queue: [] };
-        this.triggers.push(trigger);
+        super.add(trigger, { func, queue: [] });
     }
  
     extractPlots(text) {
-        this.triggers.forEach(trigger => {
-            const expr = new RegExp(String.raw`(?<!\\)${trigger}(.*?)(?=${trigger}|$)`);
+        this.tags.forEach(trigger => {
+            const expr = new RegExp(String.raw`(?<=(?<!\\)${trigger})(.*?)${trigger}?`);
             text = text.replace(expr, (_, content) => {
-                this.plots[trigger].queue.push(content);
+                this.entries[trigger].queue.push(content);
             });
         });
         return text;
     }
     
     checkPlotted(chunk) {
-        this.triggers.forEach(trigger => {
-            const { func, queue } = this.plots[trigger];
+        this.tags.forEach(trigger => {
+            const { func, queue } = this.entries[trigger];
             if (chunk === trigger) {
                 func(queue.shift());
                 return true;
@@ -38,104 +76,26 @@ class PlotReactor {
 }
 
 
-class TagObject {
-
-    get some() {
-        Object.values(this).every(Boolean)
-        for (const key in this) {
-            if (typeof this[key] != "boolean") {
-                return true;
-            }
-        }
-        return false;
-    }
-}
-
-
-class ProtructedValues {
-    
-    add(tag, key, value) {
-        if (!this[tag]) {
-            this[tag] = new TagObject();
-        }
-        this[tag][key] = value;
-        console.log(this)
-    }
-}
-
-
-class TriggerStorage {
-    
-    __KEYS = [];
-        
-    add(tag, trigger, key) {
-        const term = (last, discovered) => {
-            return trigger.constructor.name === "RegExp"
-                ? discovered.match(trigger) != null
-                : typeof trigger === "function"
-                ? trigger(this, last, discovered)
-                : trigger.includes(last);
-        }
-        this[key] = { tag, term };
-        this.__KEYS.push(key);
-    }
-    
-    protruct(chunk) {
-        return this.__KEYS.reduce((pv, key) => {
-            const { tag, term } = this[key];
-            const value = term(chunk);
-            pv.add(tag, key, value);
-            return pv;
-        }, new ProtructedValues());
-    }
-}
-
-
-class TriggerReactor {
-    
-    constructor(storage) {
-        storage.__KEYS.forEach(key => {
-            const tag = storage[key].tag;
-            const reaction = {};
-            reaction[key] = func => {
-                if (func) this[tag][key] = func;
-            };
-            this[tag] = Object.assign(this[tag] ?? {}, reaction);
-        });
-    }
-
-    apply(pv) {
-        for (const tag in this) {
-            for (const key in this[tag]) {
-                if (this[tag][key].length) continue;
-                if (pv[tag][key]) {
-                    this[tag][key]();
-                }
-            }
-        }
-    }
-}
-
-
 export default class SpeechWriter {
+    
+    static frequency = 20;
     
     constructor(sb) {
         this.sb = sb;
-        
         this.#plotActions();
         this.#storeTriggers();
         this.#assignFuncs();
     }
     
     #plotActions() {
-        this.pr = new PlotReactor(this.writing);
-        this.pr.add('√', text => {
+        this.plots = new PlotStorage(this.writing);
+        this.plots.add('√', text => {
             this.sb.text += text;
         });
-        this.pr.add('©', pose => {
+        this.plots.add('©', pose => {
             this.sb.char.pose = pose;
         });
-        this.pr.add('¥', csv => {
+        this.plots.add('¥', csv => {
             const [name, pose] = csv.split(':');
             const char = CharacterObject.find(name);
             this.sb.char.talking = false;
@@ -151,55 +111,64 @@ export default class SpeechWriter {
     }
     
     #storeTriggers() {
-        this.ts = new TriggerStorage();
-        this.ts.add("skip", /[\s:]$/, "space");
-        this.ts.add("skip", /°.$/, "pokeout");
-        this.ts.add("skip", '\\', "escape");
-        this.ts.add("skip", '¢', "glitch");
-        this.ts.add("skip", 'π', "shake");
-        this.ts.add("skip", '∆', "jump");
-        this.ts.add("skip", '®', "hit");
-        this.ts.add("time", "§~", "pause");
-        this.ts.add("time", "•!?-.,);3", "stutter");
+        this.triggers = new TagStorage.from({
+            skip: TriggerStorage.from({
+                space: /^[\s:]/,
+                pokeout: /^.°/,
+                escape: '\\',
+                glitch: '¢',
+                shake: 'π',
+                jump: '∆',
+                hit: '®'
+            }),
+            time: TriggerStorage.from({
+                stutter: "•!?-.,);3",
+                pause: "§~"
+            })
+        });
     }
         
     #assignFuncs() {
-        this.tr = new TriggerReactor(this.ts);
-        this.tr.skip.jump(() => this.sb.jump());
-        this.tr.skip.glitch(() => {
+        const { skip, time } = this.triggers
+        skip.hit(() => this.sb.hit());
+        skip.jump(() => this.sb.jump());
+        skip.glitch(() => {
             const charGlitch = this.sb.char.el.matches(".glitch");
             this.sb.char.el.classList.toggle("glitch", !charGlitch);
         });
-        this.tr.skip.shake(() => {
+        skip.shake(() => {
             const bubbleShake = this.sb.body.matches(".shake");
             this.sb.body.classList.toggle("shake", !bubbleShake);
         });
-        this.tr.time.pause(() => {
+        time.pause(() => {
             this.sb.char.talking = false;
             this.paused = true;
             const cooldown = 12 / this.frequency;
             setTimeout(() => this.paused = false, cooldown * 1000);
         });
-        this.tr.misc.hit(() => this.sb.hit());
     }
     
     #boost(signature) {
         if (this.paused) return;
-        this.frequency *= 2;
+        const detail = this.startTime - Date.now();
+        this.startTime += detail;
+        const boost = new CustomEvent("swBoost", detail);
+        this.sb.dispatchEvent(boost);
         body.removeEventListener("click", signature, true);
     }
     
     writeReplica(replica) {
         this.sb.text = '';
         this.sb.lifes = 2;
-        this.frequency = 20;
         this.callbacks = [];
         this.writing = replica;
         
+        this.startTime = Date.now();
         const boost = () => this.#boost(boost);
         body.addEventListener("click", boost, true);
         
-        const chunks = this.pr.extractPlots(replica);
+        this.processed = '';
+        this.chunks = this.plots.extractPlots(replica);
         const processes = this.#processNext(chunks);
 
         Promise.all(processes).then(() => {
@@ -210,34 +179,40 @@ export default class SpeechWriter {
         });
     }
 
-    #processNext(processed=[], promises=[], wait=0) {
-        const chunk = this.chunks.shift();
+    #processNext(promises=[], wait=0) {
+        if (!this.chunks.length) return;
+        this.processed = this.chunks.shift() + this.processed;
     
-        let chunkDur = 1 / this.frequency;
+        let chunkDur = 1 / SW.frequency;
         
-        const meta = "\\¥©®✓•§°¢π∆".includes(chunk);
-        const plot = this.pr.checkPlotted(chunk);
-        const escaped = processed[0] === '\\';
-        if (meta && !plot && !escaped) {
-            const pv = this.ts.protruct(chunk);
-            this.tr.apply(pv);
-            const skip = pv.skip.some;
-            const { stutter, pause } = pv.time;
-            chunkDur *= !skip * ((stutter * 4) + (pause * 8));
-        } else {
-            this.sb.text += chunk;
+        const plotted = this.plots.checkPlotted(chunk);
+        const meta = "¥©\\®•§°¢π∆".includes(chunk);
+        const escaped = this.processed[1] === '\\';
+        if (!plotted) {
+            if (meta && !escaped) {
+                const protructed = this.skipTS.process(chunk);
+                apply(protructed);
+                const skip = protructed.skip.some;
+                const { stutter, pause } = protructed.time;
+                chunkDur *= !skip * ((stutter * 4) + (pause * 8));
+            } else {
+                this.sb.text += chunk;
+            }
         }
         
-        wait += chunkDur * 1000;
-        if (this.chunks.length) {
-            const promise = new Promise(res => {
-                setTimeout(() => {
-                    res();
-                }, wait);
+        wait += chunkDur;
+        const promise = new Promise(res => {
+            const timeout = setTimeout(res, wait);
+
+            this.sb.addEventListener("swBoost", e => {
+                clearTimeout(timeout);
+                wait = (wait - e.detail / 1000) / 2;
+                setTimeout(res, wait * 1000);
             });
-            promises.push(promise);
-            this.#processNext(processed, promises, wait)
-        }
+        });
+        promises.push(promise);
+
+        this.#processNext(chunk + processed, promises, wait);
     }
 
     onWriteEnd(func) {
