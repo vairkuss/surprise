@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
 
-# move to project directory
-SOURCE="${BASH_SOURCE[0]}"
-while [ -L "$SOURCE" ]; do
-    DIR="$( cd -P -- "$( dirname -- "$SOURCE" )" && pwd )"
-    SOURCE="$( readlink -- "$SOURCE" )"
-    [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
-done
-cd -- "$( dirname -- "$SOURCE" )/.res" || exit 1
+# move to server cwd
+cd -- "$( dirname -- "$( realpath -- "${BASH_SOURCE[0]}" )" )/../.res" || exit 1
 
 
 print_help() {
-sed -E 's/\*\*SURPRISE\*\*/\nSURPRISE/
-            s/^\*|- /\t/g
+    sed -E '1s/^/\n/
             s/&emsp;/  /g
-            s/<[^>]*>|\*|#+ //g' ../README.md
+            s/^\*|- /\t/g
+            s/\*|#+ //g
+            s/\[(.*?)\]\`\(.*?\)/$1/g
+            ' "../README.md"
     exit 0
 }
 
@@ -23,8 +19,9 @@ PORT=7148
 while getopts ":hlp:" opt; do 
     case $opt in
         h) print_help;;
-        l) l=true ;;
-        p) PORT=$OPTARG ;;
+        l) l=true;;
+        p) PORT=$OPTARG;;
+        :) echo "-$OPTARG requires an argument"; exit 1;;
     esac
 done
 

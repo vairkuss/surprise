@@ -80,10 +80,10 @@ class TriggerStorage {
         this.__KEYS.push(key);
     }
     
-    protruct(last, discovered) {
+    protruct(chunk) {
         return this.__KEYS.reduce((pv, key) => {
             const { tag, term } = this[key];
-            const value = term(last, discovered);
+            const value = term(chunk);
             pv.add(tag, key, value);
             return pv;
         }, new ProtructedValues());
@@ -119,42 +119,48 @@ class TriggerReactor {
 
 export default class SpeechWriter {
     
-    constructor(sb) { this.sb = sb }
+    constructor(sb) {
+        this.sb = sb;
+        
+        this.#plotActions();
+        this.#storeTriggers();
+        this.#assignFuncs();
+    }
     
     #plotActions() {
-        this.ap = new PlotReactor(this.writing);
-        this.ap.plot('©', pose => {
+        this.pr = new PlotReactor(this.writing);
+        this.pr.add('√', text => {
+            this.sb.text += text;
+        });
+        this.pr.add('©', pose => {
             this.sb.char.pose = pose;
         });
-        this.ap.plot('¥', (csv, next) => {
+        this.pr.add('¥', csv => {
             const [name, pose] = csv.split(':');
             const char = CharacterObject.find(name);
             this.sb.char.talking = false;
-            const text = this.text.slice(next);
+
+            const text = this.replica.slice(next);
             char.say(text, pose);
+            
             const follower = SpeechBubble.getByChar(char);
             follower.writer.callbacks = this.callbacks;
             this.callbacks = [];
-            this.text = '';
+            this.text.clear;
         });
     }
     
     #storeTriggers() {
-        const source = this.ap.plots.slice(1).reduce((source, plot) => {
-            return `${source}|${plot.expr.source}`;
-        }, this.ap.plots[0].expr.source);
-        const plotted = new RegExp(`(?:${source})`);
         this.ts = new TriggerStorage();
-        this.ts.add("skip", plotted, "plot")
         this.ts.add("skip", /[\s:]$/, "space");
         this.ts.add("skip", /°.$/, "pokeout");
         this.ts.add("skip", '\\', "escape");
         this.ts.add("skip", '¢', "glitch");
         this.ts.add("skip", 'π', "shake");
         this.ts.add("skip", '∆', "jump");
+        this.ts.add("skip", '®', "hit");
         this.ts.add("time", "§~", "pause");
         this.ts.add("time", "•!?-.,);3", "stutter");
-        this.ts.add("misc", '®', "hit");
     }
         
     #assignFuncs() {
@@ -182,59 +188,19 @@ export default class SpeechWriter {
         this.frequency *= 2;
         body.removeEventListener("click", signature, true);
     }
-
-    // process one chunk
-    #processChunk(chunks, processed=[], promises, wait=0) {
-        
-        // return Array<Promise>, push promises recursively
-        return new Promise(res => {
-            const promise = this.#processChunk(chunks, processed.concat(chunk), promises, wait);
-            if (promise) promises.push(promise);
-            if(chunks.length) {
-                setTimeout(() => {
-                    const chunk = chunks.shift();
-                    this.ap.checkPlotted(chunk);
-                    if (!this.ap.readingPlot) {
-                        const last = processed.at(-1);
-                        let chunkDur = 1 / this.frequency;
-                        const escaped = last === '\\';
-                        const meta = "\\¥©®✓•§°¢π∆".includes(last);
-                        if (!escaped && meta) {
-                            const pv = this.ts.protruct(last);
-                            this.tr.apply(pv);
-                            const skip = pv.skip.some;
-                            const { stutter, pause } = pv.time;
-                            chunkDur *= !skip * ((stutter * 4) + (pause * 8));
-                        } else {
-                            this.sb.text += last;
-                        }
-                        wait += chunkDur * 1000;
-                    }
-                    res();
-                }, wait);
-            }
-        });
-    }
     
-    writeReplica(text) {
+    writeReplica(replica) {
         this.sb.text = '';
         this.sb.lifes = 2;
         this.frequency = 20;
         this.callbacks = [];
-        this.writing = text;
-
-        this.#plotActions();
-        this.#storeTriggers();
-        this.#assignFuncs();
+        this.writing = replica;
         
         const boost = () => this.#boost(boost);
         body.addEventListener("click", boost, true);
         
-        const chunks = text.split('√')
-            .flatMap((x, i) => i % 2 ? x : x.split(''))
-            .filter(Boolean);
-
-        const processes = this.#processChunks(chunks);
+        const chunks = this.pr.extractPlots(replica);
+        const processes = this.#processNext(chunks);
 
         Promise.all(processes).then(() => {
             this.sb.className = "sb-body";
@@ -242,6 +208,36 @@ export default class SpeechWriter {
             this.writing = false;
             this.callbacks.forEach(func => func());
         });
+    }
+
+    #processNext(processed=[], promises=[], wait=0) {
+        const chunk = this.chunks.shift();
+    
+        let chunkDur = 1 / this.frequency;
+        
+        const meta = "\\¥©®✓•§°¢π∆".includes(chunk);
+        const plot = this.pr.checkPlotted(chunk);
+        const escaped = processed[0] === '\\';
+        if (meta && !plot && !escaped) {
+            const pv = this.ts.protruct(chunk);
+            this.tr.apply(pv);
+            const skip = pv.skip.some;
+            const { stutter, pause } = pv.time;
+            chunkDur *= !skip * ((stutter * 4) + (pause * 8));
+        } else {
+            this.sb.text += chunk;
+        }
+        
+        wait += chunkDur * 1000;
+        if (this.chunks.length) {
+            const promise = new Promise(res => {
+                setTimeout(() => {
+                    res();
+                }, wait);
+            });
+            promises.push(promise);
+            this.#processNext(processed, promises, wait)
+        }
     }
 
     onWriteEnd(func) {
