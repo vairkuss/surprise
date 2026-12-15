@@ -1,17 +1,17 @@
 /* Dialogue Handler */
 
-import CO from "./CO.mjs";
+import CharObj from "./CO.mjs";
 import SB from "./SB.mjs"
-import CH from "./CH.mjs"
+import ChoiceHandler from "./CH.mjs"
 
 
-class DH { // Dialogue Handler
+class DialogueHandler {
     
-    static #branch = null;
+    static #branch = {};
     static #history = {};
-    static #excerpt = null;
-    static #replica = null;
-    static get ready() {
+    static #replica;
+    static #excerpt;
+    static get silence() {
         return this.#excerpt == null && !SB.active.length;
     }
     
@@ -33,7 +33,7 @@ class DH { // Dialogue Handler
         signal.addEventListener("dhDialogueEnd", () => {
             SB.remove();
             this.#updateHistory(char, 1, true);
-            CO.idle();
+            CharObj.idle();
             document.querySelectorAll(".frozen").forEach(btn => {
                 btn.classList.remove("frozen");
             });
@@ -51,34 +51,34 @@ class DH { // Dialogue Handler
     }
     
     static #readExcerpt({ before, replicas, choice }) {
-        this.#replica = 0;
+        this.#replica ??= 0;
         before?.forEach(({ id, pose }) => {
-            CO.find(id).pose = pose;
+            CharObj.find(id).pose = pose;
         });
-        replicas?.forEach(({ id, text, pose }, i) => {
-            signal.addEventListener(`dhReplica${i}`, () => {
-                CO.find(id).say(text, pose, i);
+        replicas?.forEach(({ id, text, pose }, replica) => {
+            signal.addEventListener(`dhReplica${replica}`, () => {
+                CharObj.find(id).say(text, pose, replica);
             }, { once: 1 });
         });
-        this.#onReplicaEnd(replicas.length, choice);
+        this.#onContinue(replicas.length, choice);
     }
     
-    static #onReplicaEnd(end, choice) {
+    static #onContinue(end, choice) {
         if (!SB.active.length) {
             SB.hit();
-            const nextReplica = new Event("dhReplica" + this.#replica++);
+            const nextReplica = new Event(`dhReplica${this.#replica++}`);
             signal.dispatchEvent(nextReplica);
         }
         if (this.#replica >= end) {
             const { writer } = SB.active.at(-1) ?? {};
             if (writer) {
-                writer.onWriteEnd(() => CH.setChoice(choice));
+                writer.onWriteEnd(() => ChoiceHandler.setChoice(choice));
             } else {
-                CH.setChoice(choice); /////////////////
+                ChoiceHandler.setChoice(choice);
             }
         } else {
             body.addEventListener("click", () => {
-                this.#onReplicaEnd(end, choice);
+                this.#onContinue(end, choice);
             }, { capture: 1, once: 1 });
         }
     }
@@ -105,68 +105,51 @@ class DH { // Dialogue Handler
     static #jumpToChosen(chosen, char) {
         const [csv, replicas] = chosen;
         this.#excerpt = replicas ?? 0;
-        const [charName, history] = csv.split(":");
+        const [charName, excerpt] = csv.split(":");
         if (charName !== char.name) {
             this.#updateHistory(char.name, 1, true);
-            char = CO.find(charName) ?? char;
+            char = CharObj.find(charName) ?? char;
         }
-        if (!Number.isNaN(history)) {
-            const value = parseInt(history);
-            this.#updateHistory(char, value, false);
-        }
+        this.#updateHistory(char, parseInt(excerpt), false);
     }
     
     static #loadBranch() {
-        this.#branch = data.replicas;
-        if (!data.save.history[data.page]) {
-            data.save.history[data.page] = {};
-        }
-        this.#history = data.save.history[data.page];
+        Object.assign(this.#branch, data.replicas);
+        data.save.talked[data.page] ??= {};
+        Object.assign(this.#history, data.save.talked[data.page]);
     }
     
     static #loadChars() {
         document.querySelectorAll(".character").forEach(el => {
-            const char = new CO(el);
-            el.addEventListener("pointerout", () => {
-                if (this.ready) char.idle();
-            });
-            el.addEventListener("pointerover", () => {
-                if (this.ready) char.hover();
-            });
-            el.addEventListener("click", () => {
-                if (this.ready) this.#startDialogue(char);
-            });
+            const addListener = (e, func) => {
+                el.addEventListener(e, () => {
+                    if (this.silence) func();
+                });
+            }
+            const char = new CharObj(el);
+            addListener("pointerout", () => char.idle());
+            addListener("pointerover", () => char.hover());
+            addListener("click", () => this.#startDialogue(char));
         });
     }
     
     static init() {
-        if (this.#branch != null) return;
+        if (this.#branch) return;
         this.#loadBranch();
         this.#loadChars();
         
-        if (CO.chars.length) {
-            root.appendChild(CH.cc.base);
+        if (CharObj.chars.length) {
+            root.appendChild(ChoiceHandler.cc.base);
         }
         
-        CH.cc.chip.addEventListener("pointerdown", e => {
-            const hidden = CH.cc.chip.matches(".hidden");
-            if (hidden || SB.active.length) return;
-            e.preventDefault();
-            const chipStyle = getComputedStyle(CH.cc.chip);
-            const x = e.clientX - parseFloat(chipStyle.left);
-            const y = e.clientY - parseFloat(chipStyle.top);
-            CH.cc.dp = { x, y };
-            CH.cc.base.classList.add("active");
-            CH.cm.show();
-        }, true);
-        
-        document.body.addEventListener("pointermove", e => CH.dragChip(e));
-        document.body.addEventListener("pointerup", e => CH.makeChoice(e));
+        ChoiceHandler.cc.chip.addEventListener("pointerdown", ChoiceHandler.grabChip, true);
+        document.body.addEventListener("pointermove", ChoiceHandler.dragChip, true);
+        document.body.addEventListener("pointerup", ChoiceHandler.makeChoice, true);
     }
 }
 
 
 if (window.data == null) {
     if (window.pending == null) window.pending = [];
-    window.pending.push(DH);
-} else DH.init();
+    window.pending.push(DialogueHandler);
+} else DialogueHandler.init();

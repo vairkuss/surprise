@@ -108,6 +108,8 @@ export default class SpeechWriter {
             this.callbacks = [];
             this.text.clear;
         });
+
+        console.debug("plots", this.plots);
     }
     
     #storeTriggers() {
@@ -126,8 +128,9 @@ export default class SpeechWriter {
                 pause: "§~"
             })
         });
+        console.debug("triggers", JSON.parse(JSON.stringify(this.triggers)));
     }
-        
+    
     #assignFuncs() {
         const { skip, time } = this.triggers;
         skip.hit(() => this.sb.hit());
@@ -146,6 +149,7 @@ export default class SpeechWriter {
             const cooldown = 12 / this.frequency;
             setTimeout(() => this.paused = false, cooldown * 1000);
         });
+        console.debug("triggers", JSON.parse(JSON.stringify(this.triggers)));
     }
     
     #boost(signature) {
@@ -186,7 +190,7 @@ export default class SpeechWriter {
         
         const plotted = this.plots.checkPlotted(chunk);
         const escaped = processed[0] === '\\';
-        const meta = "¥©\\®•§°¢π∆".includes(chunk); // TODO
+        const meta = "¥©\\®•§°¢π∆".includes(chunk);
 
         if (!plotted) {
             if (!escaped && meta) {

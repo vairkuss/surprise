@@ -2,29 +2,27 @@
 
 import http from "http";
 
-import DS from "./storage.mjs";
-import FL from "./loader.mjs";
-import RR from "./sender.mjs";
+import DataStorage from "./storage.mjs";
+import FileLoader from "./loader.mjs";
+import RequestResponder from "./sender.mjs";
 
 
 if (process.argv.length < 3) {
-    console.error("$ Host and port not specified");
-} else if (process.argv.length < 4) {
     console.error("$ Port not specified");
+    process.exit();
 }
-if (process.argv.length < 4) process.exit();
-const [ HOST, PORT ] = process.argv.slice(2);
+const PORT = process.argv[2];
 const CWD = process.cwd();
-const fl = new FL(CWD);
+const fl = new FileLoader(CWD);
 
 
 const SERVER = http.createServer(async (req, res) => {
-    const rr = new RR(req, res);
+    const rr = new RequestResponder(req, res);
     const notFound = function() {
         const file = fl.response(404);
         rr.sendFile(file);
     }
-    let body = "";
+    let body = '';
     
     switch(req.url) {
         case "/favicon.ico":
@@ -33,39 +31,32 @@ const SERVER = http.createServer(async (req, res) => {
             
         case "/":
         case "/25285":
-            if (req.method !== "GET") return notFound();
             rr.sendFile(fl.html("INFILAXY"));
         break;
         
         case "/presentation":
-            if (req.method !== "GET") return notFound();
             rr.sendFile(fl.html("WHOAMIXY"));
         break;
         
         case "/collection":
-            if (req.method !== "GET") return notFound();
             rr.sendFile(fl.html("SHELFAXY"));
         break;
         
         case "/proposition":
-            if (req.method !== "GET") return notFound();
             rr.sendFile(fl.html("BEASTAXY"));
         break;
         
         case "/4eRn1j_kW@dr4T":
-            if (req.method !== "GET") return notFound();
             rr.sendFile(fl.html("BL4CKSQR"));
         break;
             
         case "/preview":
-            if (req.method !== "GET") return notFound();
             rr.sendFile(fl.html("preview"));
         break;
         
         
         case "/get/beast":
-            if (req.method !== "GET") return notFound();
-            rr.sendObj(DS.beast);
+            rr.sendObj(DataStorage.beast);
         break;
             
         case "/post/data":
@@ -73,7 +64,7 @@ const SERVER = http.createServer(async (req, res) => {
             req.on("data", data => body += data);
             req.on("end", () => {
                 const page = body;
-                const data = DS.gather(page);
+                const data = DataStorage.gather(page);
                 rr.sendObj(data);
             });
         break;
@@ -83,20 +74,10 @@ const SERVER = http.createServer(async (req, res) => {
             req.on("data", data => body += data);
             req.on("end", () => {
                 const save = JSON.parse(body);
-                DS.writeSave(save);
+                DataStorage.writeSave(save);
                 rr.sendText("save updated");
             });
-        break;
-            
-        // case "/post/log":
-        //     if (req.method !== "POST") return notFound();
-        //     req.on("data", data => body += data);
-        //     req.on("end", () => {
-        //         const data = JSON.parse(body);
-        //         rr.sendLog(data);
-        //     });
-        // break;
-        
+        break;        
         
         case "/shutdown":
             const timestamp = Date.now();
@@ -109,7 +90,6 @@ const SERVER = http.createServer(async (req, res) => {
         break;
             
         default:
-            if (req.method !== "GET") return notFound();
             const href = req.url.slice(1);
             rr.sendFile(fl.file(href));
         break;
@@ -117,7 +97,7 @@ const SERVER = http.createServer(async (req, res) => {
 });
 
 
-DS.load(fl);
+DataStorage.load(fl);
 SERVER.listen(PORT, () => {
     const timestamp = Date.now();
     const launchingTime = new Date(timestamp).toLocaleTimeString("ru-RU");

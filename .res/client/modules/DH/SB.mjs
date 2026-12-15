@@ -4,7 +4,7 @@ import SpeechWriter from "./SW.mjs"
 import { VSE, VPE } from "../PL/VE.mjs";
 
 
-export default class SB { // Speech Bubble
+export default class SpeechBubble {
     
     static bubbles = [];
     static get active() {
@@ -20,9 +20,8 @@ export default class SB { // Speech Bubble
         this.bubbles.forEach(sb => sb.hit());
     }
     static remove(callback) {
-        return Promise.all([...this.bubbles].map(sb => sb.remove())).then(() => {
-            if (callback) callback();
-        });
+        const promises = [...this.bubbles].map(sb => sb.remove());
+        return Promise.all(promises).then(() => callback?.());
     }
     
     constructor(char) {
@@ -36,7 +35,7 @@ export default class SB { // Speech Bubble
         this.face = new Text();
         this.body.appendChild(this.face);
         this.writer = new SpeechWriter(this);
-        this.tail = new ST(this);
+        this.tail = new BubbleTail(this);
         this.#flyOut();
         this.#startDrawing();
         this.#startColliding();
@@ -58,16 +57,15 @@ export default class SB { // Speech Bubble
     }
     
     #flyOut() {
-        // сделать так, чтобы вылетало из середины и с анимацией, а не просто появлялось
         const rad = Math.PI / 4 + Math.random() * Math.PI / 2;
         const x = Math.cos(rad);
         const y = -(Math.sin(rad)) / 2;
+        this.body.style.left = `0px`;
+        this.body.style.top = `0px`;
         void this.body.offsetWidth;
-        this.body.style.left = `0`;
-        this.body.style.top = `0`;
         this.body.classList.remove("hidden");
-        this.body.style.left = `calc(${x} * 2 * var(--sb-size))`;
-        this.body.style.top = `calc(${y} * 2 * var(--sb-size))`;
+        this.body.style.left = `calc(${x} * 2px * var(--sb-size))`;
+        this.body.style.top = `calc(${y} * 2px * var(--sb-size))`;
     }
     
     #startDrawing() {
@@ -121,8 +119,9 @@ export default class SB { // Speech Bubble
             const mrg = size / 2;
             const fromBelow = SB.bubbles.reduce((h, sb) => {
                 const sbRect = sb.body.getBoundingClientRect();
-                if (sbRect.top < rect.top) return h;
-                return h + sbRect.height + mrg;
+                return sbRect.top >= rect.top
+                    ? h + sbRect.height + mrg
+                    : h;
             }, this.y)
             this.body.style.bottom = `${fromBelow + size + this.growCompY}px`;
         }, 1/30 * 1000);
@@ -134,7 +133,7 @@ export default class SB { // Speech Bubble
         const bot = parseFloat(style.bottom);
         clearInterval(this.collisionInterval);
         setTimeout(() => {
-            if (![bot, size].some(x => Number.isNaN(x))) {
+            if (![bot, size].some(Number.isNaN)) {
                 this.body.style.bottom = `${bot + size / 3}px`;
             }
             setTimeout(() => {
@@ -156,11 +155,10 @@ export default class SB { // Speech Bubble
         const rect = this.body.getBoundingClientRect();
         const anchor = this.char.anchor.getBoundingClientRect();
         this.body.style.bottom = `${rect.bottom - anchor.top}px`;
-        this.tail.svg?.remove();
         this.body.classList.add("hidden");
+        this.tail.svg?.remove();
         setTimeout(() => {
             this.char.talking = false;
-            this.char.el.style.zIndex = 90;
         }, 0.2 * 1000);
         return new Promise(res => {
             setTimeout(() => {
@@ -172,12 +170,18 @@ export default class SB { // Speech Bubble
 }
 
 
-class ST { // Speech bubble Tail
+class BubbleTail {
     
-    constructor(sb) { this.sb = sb }
+    constructor(sb) {
+        this.sb = sb;
+        this.svg = new VSE([], {
+            cn: "sb-tail",
+            parent: this.sb.body
+        }).el;
+        this.path = new VPE(d, { parent: this.svg });
+    }
     
     update() {
-        this.svg?.remove()
         const anchor = this.sb.char.anchor.getBoundingClientRect();
         const rect = this.sb.body.getBoundingClientRect();
         const style = getComputedStyle(this.sb.body);
@@ -192,7 +196,8 @@ class ST { // Speech bubble Tail
         const beyond = Math.max(0, Math.abs(a) - half + bordR);
         const w = rect.width + beyond;
 
-        this.svg = new VSE([w, b], { cn: "sb-tail", parent: this.sb.body }).el;
+        this.svg.setAttribute("width", w);
+        this.svg.setAttribute("height", b);
         this.svg.style.left = `${-beyond * (a < 0)}px`;
 
         if (c < r || !b) return;
@@ -209,10 +214,13 @@ class ST { // Speech bubble Tail
         
         const x = mid + raw;
         
-        const d = `M${left} 0C${left} 0 ${mid} 0 ${x} ${y} ${mid} 0 ${right} 0 ${right} 0`;
-        new VPE(d, { parent: this.svg });
+        this.path.d =
+            `M${left} 0` +
+            `C${left} 0 ${mid} 0 ` +
+            `${x} ${y} ${mid} 0 ` +
+            `${right} 0 ${right} 0`;
     }
 }
 
 
-window.shutSB = () => SB.bubbles.forEach(sb => clearInterval(sb.drawInterval));
+// window.shutSB = () => SB.bubbles.forEach(sb => clearInterval(sb.drawInterval));

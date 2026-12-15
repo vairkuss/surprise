@@ -1,17 +1,18 @@
 /* Choice Handler */
 
-import CC from "./CC.mjs";
-import CM from "./CM.mjs";
+import SpeechBubble from "./SB.mjs";
+import ChoiceChip from "./CC.mjs";
+import ChoiceMenu from "./CM.mjs";
 
 
-export default class CH { // Choice Handler
+export default class ChoiceHandler {
     
-    static cc = new CC();
+    static cc = new ChoiceChip();
     
     static setChoice(choice) {
         if (choice?.constructor.name === "Object") {
             this.cc.base.classList.remove("hidden");
-            this.cm = new CM(choice);
+            this.cm = new ChoiceMenu(choice);
             this.cc.base.appendChild(this.cm.menu);
         } else {
             const detail = choice ?? null;
@@ -20,6 +21,18 @@ export default class CH { // Choice Handler
                 signal.dispatchEvent(chosen);
             }, { capture: 1, once: 1 });
         }
+    }
+
+    static grabChip(e) {
+        const hidden = ChoiceHandler.cc.chip.matches(".hidden");
+        if (hidden || SpeechBubble.active.length) return;
+        e.preventDefault();
+        const chipStyle = getComputedStyle(ChoiceHandler.cc.chip);
+        const x = e.clientX - parseFloat(chipStyle.left);
+        const y = e.clientY - parseFloat(chipStyle.top);
+        ChoiceHandler.cc.dp = { x, y };
+        ChoiceHandler.cc.base.classList.add("active");
+        ChoiceHandler.cm.show();
     }
     
     static dragChip(e) {

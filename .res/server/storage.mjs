@@ -4,162 +4,118 @@ import path from "path";
 import fs from "fs";
 
 
-class NC { // Node Collection
+class NodeCollection {
+
+    __NAMES = [];
     
-    #hrefToKeys(href) {
+    #parseNames(href) {
         const { name, dir } = path.parse(href);
-        const keys = dir.split(path.sep).filter(Boolean);
-        return { keys, name };
+        const extless = path.parse(name).name;
+        return dir.split(path.sep).concat(extless)
+            .filter(Boolean);
     }
     
     constructor(href, data) {
-        if (!href) return;
-        const { keys, name } = this.#hrefToKeys(href);
-        if (name) {
-            const extlessName = name.replace(/\..*/, '');
-            keys.push(extlessName);
-        }
-        const [key, ...rest] = keys;
-        this[key] = rest.length
-            ? new NC(rest.join(path.sep), data)
-            : data;
+        if (href) this.add(href, data);
     }
     
-    append(href, data) {
-        const { keys, name } = this.#hrefToKeys(href);
-        if (name) {
-            const extlessName = name.replace(/\..*/, '');
-            keys.push(extlessName); 
-        }
-        const [key, ...rest] = keys;
+    add(href, data) {
+        const [name, ...rest] = this.#parseNames(href);
+        this.__NAMES.push(name);
         if (!rest.length) {
-            this[key] = data;
-        } else if (this[key] instanceof NC) {
-            this[key].append(rest.join(path.sep), data);
+            this[name] = data ?? href;
+        } else if (this[name]) {
+            this[name].add(path.join(...rest), data ?? href);
         } else {
-            this[key] = new NC(rest.join(path.sep), data);
+            this[name] = new NodeCollection(...rest, data ?? href);
         }
     }
     
     get(href) {
-        const { keys, name } = this.#hrefToKeys(href);
-        if (typeof name === "string") {
-            const extlessName = name.replace(/\..*/, '');
-            keys.push(extlessName); 
-        }
-        return keys.reduce((folder, key) => folder?.[key], this);
+        return this.#parseNames(href).reduce((folder, name) => {
+            return folder?.[name];
+        }, this);
     }
 }
 
 
-export default class DS { // Data Storage
-
-    static special = {}
-    
-    static #filePaths(href) {
-        const ents = this.fl.folder(href, { recursive: true, withFileTypes: true });
-        const files = ents.filter(ent => !ent.isDirectory());
-        return files.map(ent => path.join(ent.parentPath, ent.name));
-    }
-    
-    static #loadRoot(dir, func) {
-        const hrefs = this.#filePaths(dir);
-        const root = hrefs.reduce((root, href) => {
-            const data = !func ? href.replace(/\\/g, '/') : func(href);
-            root.append(href, data);
-            return root;
-        }, new NC());
-        return root.get(dir);
-    }
+export default class DataStorage {
     
     static #savePath = path.join("local", "data", "save.json");
-    
+    static save = {
+        stage: 0,
+        talked: {},
+        lists: {},
+        highest: [],
+        best: 0
+    }
+
     static #loadSave() {
-        this.save = {
-            stage: 0,
-            history: {},
-            playlists: {},
-            highest: [],
-            best: 0
-        }
         if (fs.existsSync(this.#savePath)) {
-            const local = this.fl.json(this.#savePath);
-            Object.apply(this.save, local);
+            const localSave = this.fl.json(this.#savePath);
+            Object.apply(this.save, localSave);
         }
         this.writeSave();
     }
     
     static writeSave(save) {
-        if (save) {
-            this.save = save;
-        }
+        if (save) Object.assign(this, { save });
         const data = JSON.stringify(this.save);
-        fs.writeFileSync(this.#savePath, data, "utf-8");
+        fs.writeFileSync(this.#savePath, data);
     }
     
     static #loadDialogues() {
         const dialoguesPath = path.join("local", "data", "dialogues.json");
-        this.dialogues = this.fl.json(dialoguesPath);
+        return this.fl.json(dialoguesPath);
+    }
+    
+    static #loadRoot(dirPath) {
+        const ents = this.fl.folder(dirPath, { recursive: true, withFileTypes: true });
+        const root = ents.reduce((root, ent) => {
+            if (ent.isFile()) {
+                const parentPath = ent.parentPath.replace(/\\/g, '/');
+                const filePath = `${parentPath}/${ent.name}`;
+                root.add(filePath);
+            }
+            return root;
+        }, new NodeCollection());
+        return root.get(dirPath);
     }
     
     static #loadIcons() {
-        const icons = folder => path.join("local", "icons", folder);
-        const named = this.fl.folder(icons("named"));
-        const random = this.fl.folder(icons("random"));
-        this.icons = {
-            named: named.reduce((named, icon) => {
-                const iconPath = path.join(icons("named"), icon);
-                const parts = icon.split(".");
-                const name = parts.length < 2 ? icon : parts.slice(0, -1).join("-");
-                named[name] = this.fl.txt(iconPath);
-                return named;
-            }, {}),
-            random: random.map(icon => {
-                const iconPath = path.join(icons("random"), icon);
-                return this.fl.txt(iconPath);
-            })
-        }
-    }
-    
-    static #loadImgs() {
-        const imgs = folder => path.join("local", "imgs", folder);
-        this.special.beast = {
-            ui: this.#loadRoot(imgs("ui")),
-            cinematics: this.#loadRoot(imgs("cinematics")),
-            canvas: this.#loadRoot(imgs("canvas"), href => this.fl.txt(href))
-        }
-        this.sprites = this.#loadRoot(imgs("chars"));
-    }
-    
-    static #loadSFX() {
-        const sounds = folder => path.join("local", "sounds", folder);
-        this.sfx = this.#loadRoot(sounds("sfx"));
-        this.voice = this.#loadRoot(sounds("voice"));
-        this.music = this.#loadRoot(sounds("music"));
+        const iconsPath = path.join("local", "icons");
+        const iconsRoot = this.#loadRoot(iconsPath);
+        const types = Object.keys(iconsRoot);
+        this.icons = types.reduce((icons, type) => {
+            return type === "random"
+                ? Object.values(icons[type]).map(this.fl.txt)
+                : Object.keys(icons[type]).reduce((category, icon) => {
+                    const iconPath = icons[type][icon];
+                    category[icon] = this.fl.txt(iconPath);
+                    return category;
+                }, {});
+        }, iconsRoot);
     }
 
-    static load(fl) {
-        this.fl = fl;
-        this.#loadMap({
-            special: {
-                beast: {
-                    
-                },
-                
-            },
-            chars: ""// #loadRoot(),
-        });
+    static load(loader) {
+        this.fl = loader;
         this.#loadSave();
         this.#loadDialogues();
         this.#loadIcons();
-        this.#loadImgs();
-        this.#loadSFX();
+        this.#loadMap({
+            common: {
+                imgs: "imgs",
+                sounds: "sounds"
+            },
+            chars: "chars",
+            beast: "beast"
+        });
     }
     
     static #loadMap(map) {
         if (map instanceof String) {
-            return this.#loadRoot(map);
-        } else if (typeof map === "object")
+            return this.#loadRoot(path.join("local", map));
+        } else if (typeof map === "object") {
             const loaded = {}
             for (const key in map) {
                 loaded[key] = this.#loadMap(map[key]);
@@ -170,16 +126,18 @@ export default class DS { // Data Storage
     
     static gather(pageTitle) {
         const page = this.fl.html(pageTitle);
+        const replicas = this.dialogues[`${pageTitle}:${this.save.stage}`]
         if (page.code === 200) {
-            const data = Object.assign({}, this);
-            delete data.dialogues;
-            delete data.beast;
-            data.save = this.save;
-            data.icons = this.icons;
-            const replicas = this.dialogues[`${pageTitle}:${this.save.stage}`];
-            data.replicas = JSON.stringify(replicas);
-            const charRegEx = /<div id="(.*?)" class="character">/g;
-            const chars = [...page.data.matchAll(charRegEx)].map(x => x[1]) ?? [];
+            const data = {
+                save: this.save,
+                replicas: JSON.stringify(replicas),
+                icons: this.icons,
+            }
+            const charRegEx = /(?<=id=").*?(?="\s+class="character")/g;
+            const chars = [...page.data.match(charRegEx)]?.reduce((chars, charName) => {
+                chars[charName] = this.chars[charName];
+                return chars;
+            }, {});
             const sprites = chars.reduce((sprites, char) => {
                 sprites[char] = this.sprites[char];
                 return sprites;

@@ -51,13 +51,13 @@ export default class FL { // File Loader
     
     folder(href, options) {
         const code = this.checkPath(href);
-        if (code != null) return [`${code}`];
+        if (code) return [`${code}`];
         return fs.readdirSync(href, options);
     }
 
     file(href) {
         const code = this.checkPath(href);
-        if (code != null) return this.response(code);
+        if (code) return this.response(code);
         const data = fs.readFileSync(href)
         const ext = path.extname(href).slice(1);
         return { data, ext, code: 200 };

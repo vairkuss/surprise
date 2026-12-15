@@ -1,26 +1,44 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
+    <title>NOSERVER</title>
+    
     <meta charset="UTF-8" />
+    
     <link rel="shortcut icon" href="local/icons/named/rune.svg" type="image/svg+xml" sizes="any" />
     <link rel="manifest" href="client/framework/manifest.json" />
+    
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "/deps/node_modules/three/build/three.module.js",
+                "three/addons/": "/deps/node_modules/three/examples/jsm/"
+            }
+        }
+    </script>
+    
     <link rel="stylesheet" href="client/framework/page.css" />
     styles go here
-    <title>NOSERVER</title>
 </head>
+
 
 <body style="filter: opacity(0)">
     <div id="content">content goes here</div>
+
     <i id="cover"></i>
     <canvas id="particles"></canvas>
+
     <i id="scripts">
         scripts go here
         <script type="module" src="client/pages/NOSERVER/script.js"></script>
     </i>
+
     <i id="cold-storage">
         defs go here
         collection goes here
         <i id="preload"></i>
     </i>
 </body>
+
 </html>

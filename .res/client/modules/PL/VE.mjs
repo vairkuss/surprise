@@ -52,7 +52,7 @@ export class VPE extends VE { // sVg Path Element
 
     constructor(d, options) {
         super("path", options);
-        this.setAttribute("d", d);
+        if (d) this.setAttribute("d", d);
     }
     
     set d(d) { this.setAttribute("d", d) }
