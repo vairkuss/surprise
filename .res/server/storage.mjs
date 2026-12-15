@@ -53,6 +53,8 @@ class NC { // Node Collection
 
 
 export default class DS { // Data Storage
+
+    static special = {}
     
     static #filePaths(href) {
         const ents = this.fl.folder(href, { recursive: true, withFileTypes: true });
@@ -121,32 +123,63 @@ export default class DS { // Data Storage
     
     static #loadImgs() {
         const imgs = folder => path.join("local", "imgs", folder);
-        this.beast = {
+        this.special.beast = {
             ui: this.#loadRoot(imgs("ui")),
             cinematics: this.#loadRoot(imgs("cinematics")),
             canvas: this.#loadRoot(imgs("canvas"), href => this.fl.txt(href))
         }
         this.sprites = this.#loadRoot(imgs("chars"));
     }
+    
+    static #loadSFX() {
+        const sounds = folder => path.join("local", "sounds", folder);
+        this.sfx = this.#loadRoot(sounds("sfx"));
+        this.voice = this.#loadRoot(sounds("voice"));
+        this.music = this.#loadRoot(sounds("music"));
+    }
 
     static load(fl) {
         this.fl = fl;
+        this.#loadMap({
+            special: {
+                beast: {
+                    
+                },
+                
+            },
+            chars: ""// #loadRoot(),
+        });
         this.#loadSave();
         this.#loadDialogues();
         this.#loadIcons();
         this.#loadImgs();
+        this.#loadSFX();
+    }
+    
+    static #loadMap(map) {
+        if (map instanceof String) {
+            return this.#loadRoot(map);
+        } else if (typeof map === "object")
+            const loaded = {}
+            for (const key in map) {
+                loaded[key] = this.#loadMap(map[key]);
+            }
+            return loaded;
+        }
     }
     
     static gather(pageTitle) {
-        const data = {}
-        const page = this.fl.html(pageTitle)
+        const page = this.fl.html(pageTitle);
         if (page.code === 200) {
+            const data = Object.assign({}, this);
+            delete data.dialogues;
+            delete data.beast;
             data.save = this.save;
             data.icons = this.icons;
             const replicas = this.dialogues[`${pageTitle}:${this.save.stage}`];
             data.replicas = JSON.stringify(replicas);
-            const charRegex = /<div id="(.*?)" class="character">/g;
-            const chars = [...page.data.matchAll(charRegex)].map(x => x[1]) ?? [];
+            const charRegEx = /<div id="(.*?)" class="character">/g;
+            const chars = [...page.data.matchAll(charRegEx)].map(x => x[1]) ?? [];
             const sprites = chars.reduce((sprites, char) => {
                 sprites[char] = this.sprites[char];
                 return sprites;
