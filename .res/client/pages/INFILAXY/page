@@ -5,16 +5,16 @@
     <div class="block">
         <div class="icon text lable">INFILAXY</div>
     </div>
-    <div class="small btn block" onclick="transition('collection', [0, 1])">
+    <div class="small btn block" onclick="transition([0, 1], 'collection')">
         <div class="load-svg icon">arrowW</div>
     </div>
 </div>
 
 <div class="vbox top right">
-    <div class="small btn block" onclick="transition('404', [0, 0])">
+    <div class="small btn block" onclick="transition([0, 0], '404')">
         <div class="symbol">x</div>
     </div>
-    <div class="small btn block" onclick="transition('shutdown', [0, 0])">
+    <div class="small btn block" onclick="transition([0, 0], 'shutdown')">
         <div class="symbol">!</div>
     </div>
 </div>
@@ -23,13 +23,13 @@
 <div class="vbox mid bot">
 
     <div class="hbox">
-        <div class="small btn block" onclick="transition('4eRn1j_kW@dr4T', [-1, 0])">
+        <div class="small btn block" onclick="transition([-1, 0], '4eRn1j_kW@dr4T')">
             <div class="load-svg icon">arrowA</div>
         </div>
-        <div class="small btn block masked" onclick="transition('proposition', [0, -1])">
+        <div class="small btn block masked" onclick="transition([0, -1], 'proposition')">
             <div class="load-svg icon">arrowS</div>
         </div>
-        <div class="small btn block" onclick="transition('presentation', [1, 0])">
+        <div class="small btn block" onclick="transition([1, 0], 'presentation')">
             <div class="load-svg icon">arrowD</div>
         </div>
     </div>
@@ -41,7 +41,7 @@
                 <div class="load-svg icon">arrowA</div>
             </div>
             
-            <div class="big btn block" onclick="transition('preview', [0, -1])">
+            <div class="big btn block" onclick="transition([0, -1], 'preview')">
                 <div class="load-svg icon">play</div> <!-- спустится с интро, нужно будет зажать и "зарядить" -->
             </div>
             

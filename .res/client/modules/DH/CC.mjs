@@ -126,7 +126,7 @@ export default class CC { // Choice Chip
     
     #blinkIcon(wait) {
         this.content.classList.add("hidden");
-        signal.addEventListener("ccChangeIcon", () => {
+        addEventListener("ccChangeIcon", () => {
             this.#changeIcon();
             this.content.classList.remove("hidden");
             this.chip.style.removeProperty("color");

@@ -33,7 +33,7 @@ export default class PF { // Page Finiliser
             canvas.setAttribute("width", width);
             canvas.setAttribute("height", height);
         });
-        window.dispatchEvent(new Event("resize"));
+        dispatchEvent(new Event("resize"));
     }
     
     

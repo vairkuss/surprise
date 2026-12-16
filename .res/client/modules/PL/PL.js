@@ -1,10 +1,18 @@
 /* Page Loader */
 
-import PF from "./PF.mjs";
-import PC from "./PC.mjs";
+import PageInitialiser from "./PF.mjs";
+import PageController from "./PC.mjs";
 
 
-class PL { // Page Loader
+class PageLoader {
+
+    static #parseData(rawData) {
+        data = JSON.parse(rawData);
+        for (const key in data) {
+            data[key] = this.#parseData(data[key]);
+        }
+        return data;
+    }
     
     static #processIcons(icons) {
         for (const name in icons.named) {
@@ -17,8 +25,8 @@ class PL { // Page Loader
         });
     }
 
-    static #preloadImgs(imgs) {
-        for (const key in imgs) {
+    static #preloadImgs() {
+        for (const key in JSON.parse(data.imgs)) {
             if (typeof imgs[key] === "string") {
                 const preload = document.getElementById("preload");
                 const img = preload.appendChild(new Image());
@@ -31,23 +39,22 @@ class PL { // Page Loader
     
     static async load() {
         if (window.data) return;
-        const page = document.querySelector("title").firstChild.nodeValue;
         const res = await fetch(`${location.origin}/post/data`, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
-            body: page
+            body: document.title
         });
-        window.data = await res.json();
+        const rawData = await res.text();
+        window.data = this.#parseData(rawData);
+        
         this.#processIcons(data.icons);
-        data.sprites = JSON.parse(data.sprites);
         this.#preloadImgs(data.sprites);
-        data.replicas = JSON.parse(data.replicas) ?? {};
-        Object.assign(data, { page });
-        PF.init();
-        PC.init();
+        PageInitialiser.init();
+        window.data.replicas ??= {};
+        PageController.init();
         window.pending?.forEach(module => module.init());
     }
 }
 
 
-PL.load();
+PageLoader.load();

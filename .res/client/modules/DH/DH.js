@@ -30,7 +30,7 @@ class DialogueHandler {
         document.querySelectorAll(freeze).forEach(btn => {
             btn.classList.add("frozen");
         });
-        signal.addEventListener("dhDialogueEnd", () => {
+        addEventListener("dhDialogueEnd", () => {
             SB.remove();
             this.#updateHistory(char, 1, true);
             CharObj.idle();
@@ -42,7 +42,7 @@ class DialogueHandler {
         const now = this.#history[char.name] ?? 0;
         const dialogue = dialogues[now];
         const excerpt = dialogue[this.#excerpt];
-        signal.addEventListener("chChosen", e => {
+        addEventListener("chChosen", e => {
             SB.remove().then(() => {
                 this.#processChoice(e.detail, char);
             });
@@ -56,7 +56,7 @@ class DialogueHandler {
             CharObj.find(id).pose = pose;
         });
         replicas?.forEach(({ id, text, pose }, replica) => {
-            signal.addEventListener(`dhReplica${replica}`, () => {
+            addEventListener(`dhReplica${replica}`, () => {
                 CharObj.find(id).say(text, pose, replica);
             }, { once: 1 });
         });
@@ -66,8 +66,7 @@ class DialogueHandler {
     static #onContinue(end, choice) {
         if (!SB.active.length) {
             SB.hit();
-            const nextReplica = new Event(`dhReplica${this.#replica++}`);
-            signal.dispatchEvent(nextReplica);
+            this.call(`dhReplica${this.#replica++}`);
         }
         if (this.#replica >= end) {
             const { writer } = SB.active.at(-1) ?? {};
@@ -77,14 +76,14 @@ class DialogueHandler {
                 ChoiceHandler.setChoice(choice);
             }
         } else {
-            body.addEventListener("click", () => {
+            addEventListener("click", () => {
                 this.#onContinue(end, choice);
             }, { capture: 1, once: 1 });
         }
     }
     
     static #processChoice(chosen, char) {
-        if (chosen?.constructor.name === "Array") {
+        if (chosen instanceof Array) {
             this.#jumpToChosen(chosen, char);
         } else if (typeof chosen === "number" && chosen < 0) {
             char.pat();
@@ -97,7 +96,7 @@ class DialogueHandler {
             if (this.#excerpt) {
                 this.#readDialogue(char);
             } else {
-                signal.dispatchEvent(new Event("dhDialogueEnd"));
+                call("dhDialogueEnd");
             }
         }, 0.4 * 1000);
     }
@@ -115,14 +114,14 @@ class DialogueHandler {
     
     static #loadBranch() {
         Object.assign(this.#branch, data.replicas);
-        data.save.talked[data.page] ??= {};
-        Object.assign(this.#history, data.save.talked[data.page]);
+        data.save.talked[document.title] ??= {};
+        Object.assign(this.#history, data.save.talked[document.title]);
     }
     
     static #loadChars() {
         document.querySelectorAll(".character").forEach(el => {
-            const addListener = (e, func) => {
-                el.addEventListener(e, () => {
+            const addListener = (eName, func) => {
+                el.addEventListener(eName, () => {
                     if (this.silence) func();
                 });
             }
@@ -142,9 +141,7 @@ class DialogueHandler {
             root.appendChild(ChoiceHandler.cc.base);
         }
         
-        ChoiceHandler.cc.chip.addEventListener("pointerdown", ChoiceHandler.grabChip, true);
-        document.body.addEventListener("pointermove", ChoiceHandler.dragChip, true);
-        document.body.addEventListener("pointerup", ChoiceHandler.makeChoice, true);
+        ChoiceHandler.init();
     }
 }
 

@@ -11,5 +11,5 @@
 
 
 <div class="btn block mid right">
-    <div class="load-svg icon" onclick="transition('25285', [1, 0])">arrowD</div>
+    <div class="load-svg icon" onclick="transition([1, 0], '25285')">arrowD</div>
 </div>

@@ -34,7 +34,7 @@
             </div>
         </div>
         <div class="bot">
-            <div class="btn block" onclick="transition('25285', [0, -1])">
+            <div class="btn block" onclick="transition([0, -1], '25285')">
                 <div class="load-svg icon">arrowS</div>
             </div>
         </div>

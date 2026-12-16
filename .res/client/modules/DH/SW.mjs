@@ -19,7 +19,7 @@ class TagStorage {
         return Object.keys(obj).reduce((ts, key) => {
             ts.add(key, obj[key]);
             return ts;
-        }, new this.prototype.constructor());
+        }, new this());
     }
 }
 

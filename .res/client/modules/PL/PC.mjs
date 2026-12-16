@@ -1,39 +1,39 @@
 /* Page Controller */
 
 
-export default class PC { // Page Controller
+export default class PageController {
     
     static #lastClick = 0;
     static #dtl = 300; //double tap latency
+
+    static #postSave() {
+        fetch(`${location.origin}/post/save`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(window.data.save)
+        });
+    }
     
     static #setGlobals() {
-        window.html = document.querySelector(":root");
+        window.html = document.documentElement;
         window.body = document.body;
         window.root = document.querySelector("#content");
-        window.signal = new EventTarget();
-        window.call = sign => signal.dispatchEvent(new Event(sign));
-        window.send = (sign, detail) => signal.dispatchEvent(new CustomEvent(sign, { detail }));
-        window.transition = (url, [x, y]) => {
-            root.style.translate = `calc(${-x} * 100vw) calc(${-y} * -100vh)`;
+        window.call = eName => {
+            dispatchEvent(new Event(eName));
+        };
+        window.send = (eName, detail) => {
+            dispatchEvent(new CustomEvent(eName, { detail }));
+        }
+        window.transition = ([x, y], url) => {
+            root.style.translate = `calc(${x} * -100vw) calc(${y} * 100vh)`;
             root.style.filter = "opacity(0)";
             cover.removeAttribute("style");
             sessionStorage.setItem("transition", JSON.stringify([x, y]));
-            fetch(`${location.origin}/post/save`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(window.data.save)
-            });
-            setTimeout(() => location.replace(url), .6 * 1000);
+            this.#postSave();
+            setTimeout(() => {
+                location.replace(url ?? location.toString());
+            }, .6 * 1000);
         }
-        // window.log = (...args) => {
-        //     const caller = new Error().stack.toString().split('\n')[2];
-        //     console.debug(caller, ...args);
-        //     fetch(`${location.origin}/post/log`, {
-        //         method: "POST",
-        //         headers: { "Content-Type": "application/json" },
-        //         body: JSON.stringify({ pathname: location.pathname, args, caller })
-        //     });
-        // }
     }
 
     static styleChangePreventer = new MutationObserver(mutations => {
@@ -56,13 +56,13 @@ export default class PC { // Page Controller
             if (doubleTap) e.preventDefault();
             this.#lastClick = now;
         });
-        signal.addEventListener("pcChangeClass", e => {
+        addEventListener("pcChangeClass", e => {
             const { el, action, args } = e.detail;
             this.styleChangePreventer.disconnect();
             el.classList[action](...args);
             this.#setObservers();            
         });
-        signal.addEventListener("pcChangeStyle", e => {
+        addEventListener("pcChangeStyle", e => {
             const { el, pairs } = e.detail;
             this.styleChangePreventer.disconnect();
             for (const [prop, value] of pairs) {

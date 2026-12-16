@@ -10,20 +10,18 @@ export default class ChoiceHandler {
     static cc = new ChoiceChip();
     
     static setChoice(choice) {
-        if (choice?.constructor.name === "Object") {
+        if (choice?.constructor === Object) {
             this.cc.base.classList.remove("hidden");
             this.cm = new ChoiceMenu(choice);
             this.cc.base.appendChild(this.cm.menu);
         } else {
-            const detail = choice ?? null;
-            const chosen = new CustomEvent("chChosen", { detail });
-            body.addEventListener("click", () => {
-                signal.dispatchEvent(chosen);
+            addEventListener("click", () => {
+                send("chChosen", choice ?? null);
             }, { capture: 1, once: 1 });
         }
     }
 
-    static grabChip(e) {
+    static #grabChip(e) {
         const hidden = ChoiceHandler.cc.chip.matches(".hidden");
         if (hidden || SpeechBubble.active.length) return;
         e.preventDefault();
@@ -33,10 +31,13 @@ export default class ChoiceHandler {
         ChoiceHandler.cc.dp = { x, y };
         ChoiceHandler.cc.base.classList.add("active");
         ChoiceHandler.cm.show();
+        addEventListener("pointermove", this.#dragChip, true);
+        addEventListener("pointerup", () => {
+            ChoiceHandler.#makeChoice();
+        }, { capture: 1, once: 1 });
     }
     
-    static dragChip(e) {
-        if (!this.cc.active) return;
+    static #dragChip(e) {
         e.preventDefault();
         this.cc.chip.style.left = e.clientX - this.cc.dp.x + "px";
         this.cc.chip.style.top = e.clientY - this.cc.dp.y + "px";
@@ -62,9 +63,9 @@ export default class ChoiceHandler {
         }
     }
     
-    static makeChoice(e) {
-        if (!this.cc.active) return;
+    static #makeChoice(e) {
         e.preventDefault();
+        removeEventListener("pointermove", this.#dragChip, true);
         const fired = document.elementsFromPoint(e.clientX, e.clientY);
         const field = fired.find(el => el.matches(".cho-field"));
         this.cm.hide();
@@ -73,8 +74,8 @@ export default class ChoiceHandler {
         const digit = field?.getAttribute("href").slice(3);
         const id = Number.isNaN(digit) ? digit : parseInt(digit);
         const cs = this.cm.wheel.sectors[id];
-        const detail = cs?.value;
-        if (detail === undefined) {
+        const chosen = cs?.value;
+        if (chosen === undefined) {
             return this.cc.retrieve();
         }
         setTimeout(() => {
@@ -83,8 +84,11 @@ export default class ChoiceHandler {
             this.cm.menu.remove();
             this.cc.base.classList.add("hidden");
             html.style.setProperty("--cur-color", "var(--m-color)");
-            const chosen = new CustomEvent("chChosen", { detail });
-            signal.dispatchEvent(chosen);
+            send("chChosen", chosen);
         }, 0.4 * 1000);
+    }
+
+    static init() {
+        this.cc.chip.addEventListener("pointerdown", this.#grabChip, true);
     }
 }

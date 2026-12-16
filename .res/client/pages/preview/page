@@ -67,7 +67,7 @@
                         <div class="text" onclick="toggle()">set&nbsp;color</div>
                     </div>
                     <div class="btn block">
-                        <div class="text" onclick="transition('25285', [0, 1])">go&nbsp;back</div>
+                        <div class="text" onclick="transition([0, 1], '25285')">go&nbsp;back</div>
                     </div>
                 </div>
         

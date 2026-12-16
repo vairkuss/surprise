@@ -29,7 +29,7 @@ export class Rect extends Figure {
             tileSize * (this.y + (1 - this.h) / 2 + this.bBias + this.bias[1]),
             tileSize * (this.w - this.bBias),
             tileSize * (this.h - this.bBias),
-            this.radii.constructor.name === "Array"
+            this.radii instanceof Array
                 ? this.radii.map(r => r * tileSize)
                 : this.radii * tileSize
         );

@@ -70,8 +70,7 @@ window.setColor = () => {
     s = Math.max(5, Math.min(s, 100));
     l = Math.max(5, Math.min(l, 100));
     const color = `hsl(${h} ${s} ${l})`;
-    const htmlRoot = document.querySelector(":root");
-    htmlRoot.style.setProperty("--m-color", color);
+    html.style.setProperty("--m-color", color);
     localStorage.setItem("mColor", color);
 }
 

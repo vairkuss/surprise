@@ -7,7 +7,7 @@
     <li class="active page">
         <div class="mid block">
             <div class="btn block">
-                <div class="load-svg icon" onclick="transition('25285', [-1, 0])">arrowA</div>
+                <div class="load-svg icon" onclick="transition([-1, 0], '25285')">arrowA</div>
             </div>
         </div>
     </li>

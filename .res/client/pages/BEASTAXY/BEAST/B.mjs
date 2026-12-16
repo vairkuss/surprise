@@ -316,10 +316,10 @@ export default class B { // Board
                 ent.target.height = blockSize;
             });
         }).observe(this.canvas, { box: "border-box" });
-        signal.addEventListener("bPause", () => this.pause());
-        signal.addEventListener("bRestart", () => this.gameStart());
-        signal.addEventListener("bKill", () => this.gameOver());
-        signal.addEventListener("bAdd", () => this.add());
+        addEventListener("bPause", () => this.pause());
+        addEventListener("bRestart", () => this.gameStart());
+        addEventListener("bKill", () => this.gameOver());
+        addEventListener("bAdd", () => this.add());
         body.addEventListener("pointerdown", e => this.swipe([e.offsetX, e.offsetY]));
         body.addEventListener("keydown", e => {
             if (e.repeat) return;

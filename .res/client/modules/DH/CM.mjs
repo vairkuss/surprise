@@ -37,24 +37,23 @@ class DC { // Data Calculator
 class CS { // Choice Wheel Sector
 
     constructor(key, value, sizes, i, a) {
-        this.text = key;
+        this.label = key;
         this.value = value;
         this.i = i;
         this.color = "var(--m-color)";
-        this.#calculateColor(key);
-        this.onReady(() => this.#setIcon());
-        this.#generateSector(sizes, i, a);
+        this.#calculateColor();
+        this.onReady(this.#setIcon);
+        this.#generateSector(sizes, a);
     }
     
-    async #calculateColor(key) {
-        const bytes = new TextEncoder().encode(key);
+    async #calculateColor() {
+        const bytes = new TextEncoder().encode(this.label);
         const hash = await crypto.subtle.digest("SHA-256", bytes);
         const rgb = new Uint8Array(hash, 0, 3);
         this.color = rgb.reduce((hex, byte) => {
             return hex + byte.toString(16).padStart(2, '0');
         }, '#');
-        const ready = new Event("cfReady" + this.i);
-        signal.dispatchEvent(ready);
+        call(`cfReady${this.i}`);
     }
     
     #setIcon() {
@@ -73,16 +72,16 @@ class CS { // Choice Wheel Sector
         }
     }
     
-    #generateSector(sizes, sector, sectors) {
+    #generateSector(sizes, sectors) {
         const fractionSize = 5;
         const fractions = 180 / fractionSize;
         const cutsCount = fractions / sectors.length;
         const cuts = Array.from({ length: cutsCount + 1 }, (_, cut) => {
             const part = cut / cutsCount;
-            return Math.PI * (sector + part) / sectors.length;
+            return Math.PI * (this.i + part) / sectors.length;
         });
         const fieldD = DC.fieldD(cuts, sizes);
-        this.field = new VPE(fieldD, { id: `id${sector}`, cn: "cho-field" });
+        this.field = new VPE(fieldD, { id: `id${this.i}`, cn: "cho-field" });
         const dividerD = DC.dividerD(cuts[0], sizes);
         this.divider = new VPE(dividerD, { cn: "cho-divider" });
     }
@@ -94,9 +93,7 @@ class CS { // Choice Wheel Sector
         if (this.color !== "var(--m-color)") {
             func();
         } else {
-            signal.addEventListener("cfReady" + this.i, () => {
-                func();
-            }, { once: 1 });
+            addEventListener(`cfReady${this.i}`, func, { once: 1 });
         }
     }
 }
@@ -215,7 +212,7 @@ export default class CM { // Choice Menu
     
     blinkText() {
         this.pre.classList.add("hidden");
-        signal.addEventListener("ccChangeIcon", () => {
+        addEventListener("ccChangeIcon", () => {
             this.pre.classList.remove("hidden");
         }, { once: 1 });
     }

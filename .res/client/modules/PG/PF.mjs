@@ -1,6 +1,6 @@
 /* Particle Form */
 
-import PA from "./PA.mjs";
+import PolynomialApproximation from "./PA.mjs";
 
 
 export default class PF {

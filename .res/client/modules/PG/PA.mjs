@@ -3,7 +3,7 @@
 import BG from "./BG.mjs";
 
 
-export default class PA { // Polynomial Approximation 
+export default class PolynomialApproximation { 
 
     constructor(points=[]) {
         const matrix = points.map(([x, y]) => {
@@ -42,13 +42,13 @@ export default class PA { // Polynomial Approximation
 
     randFn(x) {
         const biased = this.points.map(([x, y]) => [x, BG.bias(y)]);
-        const pa = new PA(biased);
+        const pa = new PolynomialApproximation(biased);
         return pa.fn(x);
     }
 }
 
 
-export class EI extends PA { // Ease In
+export class EaseIn extends PolynomialApproximation {
     
     constructor() {
         super([
@@ -62,7 +62,7 @@ export class EI extends PA { // Ease In
 }
 
 
-export class EO extends PA { // Ease Out
+export class EaseOut extends PolynomialApproximation {
     
     constructor() {
         super([
@@ -76,7 +76,7 @@ export class EO extends PA { // Ease Out
 }
 
 
-export class EB extends PA { // Ease Both
+export class EaseInOut extends PolynomialApproximation {
     
     constructor() {
         super([

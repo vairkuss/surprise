@@ -15,7 +15,7 @@
     <div id ="navigation">
         <div class="text">вернуться&nbsp;в главное&nbsp;меню?</div>
         <div class="block btn">
-            <div class="load-svg icon" onclick="transition('25285', [0, 0])">play</div>
+            <div class="load-svg icon" onclick="transition([0, 0], '25285')">play</div>
         </div>
     </div>
 </div>

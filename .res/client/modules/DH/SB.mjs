@@ -7,6 +7,8 @@ import { VSE, VPE } from "../PL/VE.mjs";
 export default class SpeechBubble {
     
     static bubbles = [];
+    static BUBBLE_ZINDEX = 90;
+
     static get active() {
         return this.bubbles.filter(sb => sb.writer.writing);
     }
@@ -23,19 +25,23 @@ export default class SpeechBubble {
         const promises = [...this.bubbles].map(sb => sb.remove());
         return Promise.all(promises).then(() => callback?.());
     }
+
+    __lifes = this.constructor.BUBBLE_ZINDEX;
     
     constructor(char) {
-        SB.jump();
         SB.bubbles.push(this);
         this.char = char;
+
         this.body = document.createElement("div");
         this.body.className = "hidden sb-body";
         char.el.appendChild(this.body);
-        void this.body.offsetWidth;
+        
         this.face = new Text();
         this.body.appendChild(this.face);
+        
         this.writer = new SpeechWriter(this);
         this.tail = new BubbleTail(this);
+        
         this.#flyOut();
         this.#startDrawing();
         this.#startColliding();
@@ -49,10 +55,10 @@ export default class SpeechBubble {
     }
     
     get lifes() {
-        return this.__lifes;
+        return this.__lifes - 90;
     }
     set lifes(lifes) {
-        this.__lifes = lifes;
+        this.__lifes = lifes + 90;
         this.char.el.style.zIndex = 90 + lifes;
     }
     
