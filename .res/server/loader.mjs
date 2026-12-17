@@ -16,9 +16,9 @@ export default class FL { // File Loader
         const common = this.folder(commonPath).reduce((styles, ctl) => {
             return styles + link(`client/styles/${ctl}`);
         }, '');
-        const pagePath = path.join("client", "pages", title, "styles");
+        const pagePath = path.join("local", "pages", title, "styles");
         const page = this.folder(pagePath).reduce((styles, ctl) => {
-            return styles + link(`client/pages/${title}/styles/${ctl}`);
+            return styles + link(`local/pages/${title}/styles/${ctl}`);
         }, '');
         return common + page;
     }
@@ -81,7 +81,7 @@ export default class FL { // File Loader
     }
 
     html(title) {
-        const contentPath = path.join("client", "pages", title, "page");
+        const contentPath = path.join("local", "pages", title, "page");
         const content = this.utf8(contentPath);
         if (content.code !== 200) return content;
         const pagePath = path.join("client", "framework", "page.html");

@@ -111,7 +111,8 @@ export default class DataStorage {
             "chars",
             "beast",
             "sounds",
-            "scenes"
+            "scenes",
+            "pages"
         ]);
     }
     

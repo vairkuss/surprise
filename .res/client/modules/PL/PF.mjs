@@ -1,9 +1,9 @@
-/* Page Finiliser */
+/* Page Builder */
 
 import { VSE } from "./VE.mjs";
 
 
-export default class PF { // Page Finiliser
+export default class PageBuilder {
     
     static #loadSVG() {
         document.querySelectorAll(".load-svg").forEach(icon => { 

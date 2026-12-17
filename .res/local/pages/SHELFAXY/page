@@ -1,0 +1,46 @@
+<!-- Collection -->
+
+
+<div id="carousel">
+    
+    <div id="projector" class="hidden">
+        <div id="blanket" class="frame"></div>
+        <div id="panel"></div>
+    </div>
+    
+    <div id="shelf">
+        <div id="cartriges"></div>
+        <div id="console"></div>
+    </div>
+    
+    <div id="vhs" class="hidden">
+        <ul id="cassettes"></ul>
+        <div id="player" class="mid bot">
+            <canvas id="screen" width="960" height="540"></canvas>
+        </div>
+        <div id="remote"></div>
+    </div>
+    
+    
+    <div class="mid">
+        <div class="left">
+            <div class="btn block" onclick="prev()">
+                <div class="load-svg icon">arrowA</div>
+            </div>
+        </div>
+        <div class="right">
+            <div class="btn block" onclick="next()">
+                <div class="load-svg icon">arrowD</div>
+            </div>
+        </div>
+        <div class="bot">
+            <div class="btn block" onclick="transition([0, -1], '25285')">
+                <div class="load-svg icon">arrowS</div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+
+<div id="virko" class="character"></div>

@@ -1,6 +1,6 @@
 /* Page Loader */
 
-import PageInitialiser from "./PF.mjs";
+import PageBuilder from "./PF.mjs";
 import PageController from "./PC.mjs";
 
 
@@ -16,7 +16,7 @@ class PageLoader {
         return data;
     }
     
-    static #preloadIcons() {
+    static #loadIcons() {
         for (const name in window.data.icons.named) {
             const tree = new DOMParser().parseFromString(icons.named[name], "image/svg+xml");
             icons.named[name] = tree.querySelector(":root");
@@ -27,35 +27,38 @@ class PageLoader {
         });
     }
 
-    static #preloadImgs(imgs) {
+    static #cacheImgs() {
+        const { imgs } = window.data;
         for (const key in JSON.parse(imgs)) {
             if (imgs[key] instanceof String) {
                 new Image().src = imgs[key];
             } else if (imgs[key] && typeof imgs[key] === "object") {
-                this.#preloadImgs(imgs[key]);
+                this.#cacheImgs(imgs[key]);
             }
         }
+    }
+
+    static #loadSounds() {
+        
     }
     
     static async load() {
         if (window.data) return;
 
-        window.data = {}
         const res = await fetch(`${location.origin}/post/data`, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
             body: document.title
         });
         const rawData = await res.text();
-        Object.assign(window.data, this.#parseData(rawData));
-        window.data.replicas ??= {}
+        window.data = this.#parseData(rawData);
         
-        this.#preloadIcons();
-        this.#preloadImgs(window.data.imgss);
+        this.#loadIcons();
+        this.#cacheImgs();
 
-        PageInitialiser.init();
-        PageController.init();
         window.pending?.forEach(module => module.init());
+        PageBuilder.init();
+        PageController.init();
     }
 }
 
