@@ -27,34 +27,38 @@ class PageLoader {
         });
     }
 
-    static #cacheImgs() {
-        const { imgs } = window.data;
-        for (const key in JSON.parse(imgs)) {
-            if (imgs[key] instanceof String) {
-                new Image().src = imgs[key];
-            } else if (imgs[key] && typeof imgs[key] === "object") {
-                this.#cacheImgs(imgs[key]);
+    static #loadRes(dir, func) {
+        for (const name in dir) {
+            if (dir[name] instanceof String) {
+                func(dir[name], dir, name);
+            } else if (dir[name] && typeof dir[name] === "object") {
+                this.#loadRes(dir[name], func);
             }
         }
-    }
-
-    static #loadSounds() {
-        
     }
     
     static async load() {
         if (window.data) return;
 
+        
         const res = await fetch(`${location.origin}/post/data`, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
             body: document.title
         });
+
         const rawData = await res.text();
         window.data = this.#parseData(rawData);
         
         this.#loadIcons();
-        this.#cacheImgs();
+        this.#loadRes(window.data.imgs, href => {
+            new Image().src = href;
+        });
+        this.#loadRes(window.data.sounds, (href, dir, name) => {
+            fetch(`${location.origin}${href}`)
+            .then(res => res.blob())
+            .then(data => dir[name] = data);
+        });
 
         window.pending?.forEach(module => module.init());
         PageBuilder.init();
