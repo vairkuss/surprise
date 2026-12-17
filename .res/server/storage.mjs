@@ -47,31 +47,19 @@ class NodeCollection {
 export default class DataStorage {
     
     static #savePath = path.join("local", "data", "save.json");
-    static save = {
-        stage: 0,
-        talked: {},
-        lists: {},
-        highest: [],
-        best: 0
-    }
+    static #loadKeys = [
+            "data",
+            "pages",
+            "chars",
+            "icons",
+            "sounds",
+            "scenes"
+        ];
 
-    static #loadSave() {
-        if (fs.existsSync(this.#savePath)) {
-            const localSave = this.fl.json(this.#savePath);
-            Object.apply(this.save, localSave);
-        }
-        this.writeSave();
-    }
-    
     static writeSave(save) {
-        if (save) Object.assign(this, { save });
-        const data = JSON.stringify(this.save);
-        fs.writeFileSync(this.#savePath, data);
-    }
-    
-    static #loadDialogues() {
-        const dialoguesPath = path.join("local", "data", "dialogues.json");
-        return this.fl.json(dialoguesPath);
+        Object.assign(this.save, save);
+        const saveData = JSON.stringify(this.save);
+        fs.writeFileSync(this.#savePath, saveData);
     }
     
     static #loadRoot(dirPath) {
@@ -80,71 +68,64 @@ export default class DataStorage {
             if (ent.isFile()) {
                 const parentPath = ent.parentPath.replace(/\\/g, '/');
                 const filePath = `/${parentPath}/${ent.name}`;
-                console.log("filePath:", filePath);
                 root.add(filePath);
             }
             return root;
         }, new NodeCollection());
-        console.log(JSON.stringify(root, undefined, 4), dirPath);
         return root.get(dirPath);
     }
     
-    static #loadIcons() {
-        const iconsPath = path.join("local", "icons");
-        const iconsRoot = this.#loadRoot(iconsPath);
-        console.log(iconsRoot, iconsPath);
-        this.icons = {
-            random: Object.values(iconsRoot.random).map(href => this.fl.txt(href)),
-            named: Object.keys(iconsRoot.named).reduce((named, icon) => {
-                named[icon] = this.fl.txt(iconsRoot.named[icon]);
-                return named;
-            }, {})
-        }
+    static #loadMap(map) {
+        const common = new NodeCollection()
+        map.array.forEach(name => {
+            common.add(path.join("local", name));
+        });
+        Object.assign(this, common);
     }
 
     static load(loader) {
         this.fl = loader;
-        this.#loadSave();
-        this.#loadDialogues();
-        this.#loadIcons();
-        this.#loadMap([
-            "chars",
-            "beast",
-            "sounds",
-            "scenes",
-            "pages"
-        ]);
+        this.#loadMap();
+        if (!fs.existsSync(this.#savePath)) {
+            this.writeSave({
+                stage: 0,
+                talked: {},
+                lists: {},
+                highest: [],
+                best: 0
+            });
+        }
     }
-    
-    static #loadMap(map) {
-        const loadedMap = map.reduce((obj, key) => {
-            obj[key] = this.#loadRoot(path.join("local", key));
+
+    static #gatherMap(map) {
+        return map.reduce((obj, key) => {
+            obj[key] = this[key];
             return obj;
         }, {});
-        Object.assign(this, loadedMap);
     }
     
     static gather(pageTitle) {
         const page = this.fl.html(pageTitle);
-        const replicas = this.dialogues[`${pageTitle}:${this.save.stage}`]
-        if (page.code === 200) {
-            const data = {
-                save: this.save,
-                replicas: JSON.stringify(replicas),
-                icons: this.icons,
-            }
-            Object.assign(data, this.common);
-            const charRegEx = /(?<=id=").*?(?="\s+class="character")/g;
-            const chars = [...page.data.match(charRegEx)]?.reduce((chars, charName) => {
-                chars[charName] = this.chars[charName];
-                return chars;
-            }, {});
-            const sprites = chars.reduce((sprites, char) => {
-                sprites[char] = this.sprites[char];
-                return sprites;
-            }, {});
-            data.sprites = JSON.stringify(sprites);
+        if (page.code !== 200) return;
+         
+        const chars = page.data.match(/(?<=id=").+?(?="\s+class="character")/g);
+
+        {
+            save: this.save,
+            chars: chars.map(name => this.chars[name])
         }
-        return data;
+
+        if (chars.length) {
+            Object.assign(meta, {
+
+            })
+        }
+        return Object.assign(meta, {
+            save,
+            chars: chars.reduce((chars, name) => {
+                chars[name] = this.chars[name];
+                return chars;
+            }, {})
+        })
     }
 }
