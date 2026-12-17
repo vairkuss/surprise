@@ -6,13 +6,18 @@ import fs from "fs";
 
 class NodeCollection {
 
-    __NAMES = [];
+    __NAMES = new Set();
     
     #parseNames(href) {
         const { name, dir } = path.parse(href);
-        const extless = path.parse(name).name;
-        return dir.split(path.sep).concat(extless)
-            .filter(Boolean);
+        const icon = name.replace(/-(.)/g, (_, x) => x.toUpperCase());
+        const rawNames = dir.split('/').concat(icon);
+        const parsed = rawNames.reduce((names, name) => {
+            if (name) names.push(name);
+            return names;
+        }, []);
+        console.log("parsed: ", parsed);
+        return parsed;
     }
     
     constructor(href, data) {
@@ -21,13 +26,13 @@ class NodeCollection {
     
     add(href, data) {
         const [name, ...rest] = this.#parseNames(href);
-        this.__NAMES.push(name);
+        this.__NAMES.add(name);
         if (!rest.length) {
             this[name] = data ?? href;
         } else if (this[name]) {
-            this[name].add(path.join(...rest), data ?? href);
+            this[name].add(rest.join('/'), data ?? href);
         } else {
-            this[name] = new NodeCollection(...rest, data ?? href);
+            this[name] = new NodeCollection(rest.join('/'), data ?? href);
         }
     }
     
@@ -74,27 +79,27 @@ export default class DataStorage {
         const root = ents.reduce((root, ent) => {
             if (ent.isFile()) {
                 const parentPath = ent.parentPath.replace(/\\/g, '/');
-                const filePath = `${parentPath}/${ent.name}`;
+                const filePath = `/${parentPath}/${ent.name}`;
+                console.log("filePath:", filePath);
                 root.add(filePath);
             }
             return root;
         }, new NodeCollection());
+        console.log(JSON.stringify(root, undefined, 4), dirPath);
         return root.get(dirPath);
     }
     
     static #loadIcons() {
         const iconsPath = path.join("local", "icons");
         const iconsRoot = this.#loadRoot(iconsPath);
-        const types = Object.keys(iconsRoot);
-        this.icons = types.reduce((icons, type) => {
-            return type === "random"
-                ? Object.values(icons[type]).map(this.fl.txt)
-                : Object.keys(icons[type]).reduce((category, icon) => {
-                    const iconPath = icons[type][icon];
-                    category[icon] = this.fl.txt(iconPath);
-                    return category;
-                }, {});
-        }, iconsRoot);
+        console.log(iconsRoot, iconsPath);
+        this.icons = {
+            random: Object.values(iconsRoot.random).map(href => this.fl.txt(href)),
+            named: Object.keys(iconsRoot.named).reduce((named, icon) => {
+                named[icon] = this.fl.txt(iconsRoot.named[icon]);
+                return named;
+            }, {})
+        }
     }
 
     static load(loader) {
@@ -102,26 +107,20 @@ export default class DataStorage {
         this.#loadSave();
         this.#loadDialogues();
         this.#loadIcons();
-        this.#loadMap({
-            common: {
-                imgs: "imgs",
-                sounds: "sounds"
-            },
-            chars: "chars",
-            beast: "beast"
-        });
+        this.#loadMap([
+            "chars",
+            "beast",
+            "sounds",
+            "scenes"
+        ]);
     }
     
     static #loadMap(map) {
-        if (map instanceof String) {
-            return this.#loadRoot(path.join("local", map));
-        } else if (typeof map === "object") {
-            const loaded = {}
-            for (const key in map) {
-                loaded[key] = this.#loadMap(map[key]);
-            }
-            return loaded;
-        }
+        const loadedMap = map.reduce((obj, key) => {
+            obj[key] = this.#loadRoot(path.join("local", key));
+            return obj;
+        }, {});
+        Object.assign(this, loadedMap);
     }
     
     static gather(pageTitle) {
@@ -133,6 +132,7 @@ export default class DataStorage {
                 replicas: JSON.stringify(replicas),
                 icons: this.icons,
             }
+            Object.assign(data, this.common);
             const charRegEx = /(?<=id=").*?(?="\s+class="character")/g;
             const chars = [...page.data.match(charRegEx)]?.reduce((chars, charName) => {
                 chars[charName] = this.chars[charName];

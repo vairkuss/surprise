@@ -8,30 +8,30 @@ class PageLoader {
 
     static #parseData(rawData) {
         data = JSON.parse(rawData);
-        for (const key in data) {
-            data[key] = this.#parseData(data[key]);
+        if (data && typeof data === "object") {   
+            for (const key in data) {
+                data[key] = this.#parseData(data[key]);
+            }
         }
         return data;
     }
     
-    static #processIcons(icons) {
-        for (const name in icons.named) {
+    static #preloadIcons() {
+        for (const name in window.data.icons.named) {
             const tree = new DOMParser().parseFromString(icons.named[name], "image/svg+xml");
             icons.named[name] = tree.querySelector(":root");
         }
-        icons.random = icons.random.map(icon => {
+        icons.random = window.data.icons.random.map(icon => {
             const tree = new DOMParser().parseFromString(icon, "image/svg+xml");
             return tree.querySelector(":root");
         });
     }
 
-    static #preloadImgs() {
-        for (const key in JSON.parse(data.imgs)) {
-            if (typeof imgs[key] === "string") {
-                const preload = document.getElementById("preload");
-                const img = preload.appendChild(new Image());
-                img.src = imgs[key];
-            } else if (typeof imgs[key] === "object") {
+    static #preloadImgs(imgs) {
+        for (const key in JSON.parse(imgs)) {
+            if (imgs[key] instanceof String) {
+                new Image().src = imgs[key];
+            } else if (imgs[key] && typeof imgs[key] === "object") {
                 this.#preloadImgs(imgs[key]);
             }
         }
@@ -39,18 +39,21 @@ class PageLoader {
     
     static async load() {
         if (window.data) return;
+
+        window.data = {}
         const res = await fetch(`${location.origin}/post/data`, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
             body: document.title
         });
         const rawData = await res.text();
-        window.data = this.#parseData(rawData);
+        Object.assign(window.data, this.#parseData(rawData));
+        window.data.replicas ??= {}
         
-        this.#processIcons(data.icons);
-        this.#preloadImgs(data.sprites);
+        this.#preloadIcons();
+        this.#preloadImgs(window.data.imgss);
+
         PageInitialiser.init();
-        window.data.replicas ??= {};
         PageController.init();
         window.pending?.forEach(module => module.init());
     }

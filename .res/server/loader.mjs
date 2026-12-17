@@ -32,16 +32,14 @@ export default class FL { // File Loader
     }
     
     #defs() {
-        const defsPath = path.join("local", "data", "defs.svg");
+        const defsPath = path.join("client", "framework", "defs.svg");
         return this.txt(defsPath);
     }
     
     #collection() {
-        const collectionPath = path.join("local", "data", "collection.csv");
-        const collection = this.txt(collectionPath).split("\r\n");
-        const li = text => `<li>${text}</li>`;
-        const items = collection.reduce((items, ent) => items + li(ent), '');
-        return `<ol id="collection">${items}</ol>`;
+        const collectionPath = path.join("client", "framework", "collection.csv");
+        const collection = this.txt(collectionPath).split('\n');
+        return `<ol id="collection"><li>${collection.join("</li><li>")}</li></ol>`;
     }
 
     checkPath(href) {
@@ -51,8 +49,9 @@ export default class FL { // File Loader
     
     folder(href, options) {
         const code = this.checkPath(href);
-        if (code) return [`${code}`];
-        return fs.readdirSync(href, options);
+        return code
+            ? [`${code}`]
+            : fs.readdirSync(href, options);
     }
 
     file(href) {
