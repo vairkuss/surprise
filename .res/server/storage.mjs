@@ -47,23 +47,8 @@ class NodeCollection {
 export default class DataStorage {
     
     static #savePath = path.join("local", "data", "save.json");
-    static #loadKeys = [
-            "data",
-            "pages",
-            "chars",
-            "icons",
-            "sounds",
-            "scenes"
-        ];
-
-    static #loadKeys = [
-            "data",
-            "pages",
-            "chars",
-            "icons",
-            "sounds",
-            "scenes"
-        ];
+    
+    static
 
     static writeSave(save) {
         Object.assign(this.save, save);
@@ -73,28 +58,34 @@ export default class DataStorage {
     
     static #loadRoot(dirPath) {
         const ents = this.fl.folder(dirPath, { recursive: true, withFileTypes: true });
-        const root = ents.reduce((root, ent) => {
+        const root = new NodeCollection();
+        ents.forEach(ent => {
             if (ent.isFile()) {
                 const parentPath = ent.parentPath.replace(/\\/g, '/');
                 const filePath = `/${parentPath}/${ent.name}`;
                 root.add(filePath);
             }
-            return root;
-        }, new NodeCollection());
-        return root.get(dirPath);
+        });
+        return root.get( dirPath);
     }
     
     static #loadMap(map) {
-        const common = new NodeCollection()
-        map.array.forEach(name => {
-            common.add(path.join("local", name));
+        const common = {}
+        map.forEach(name => {
+            const namePath = path.join("local", name);
+            common[name] = this.#loadRoot()
         });
-        Object.assign(this, common);
     }
 
     static load(loader) {
         this.fl = loader;
-        this.#loadMap();
+        this.#loadMap([
+            "pages",
+            "chars",
+            "icons",
+            "sounds",
+            "scenes"
+        ]);
         if (!fs.existsSync(this.#savePath)) {
             this.writeSave({
                 stage: 0,
@@ -106,8 +97,8 @@ export default class DataStorage {
         }
     }
 
-    static #gatherMap(map) {
-        return map.reduce((obj, key) => {
+    static #get(keys) {
+        return keys.reduce((obj, key) => {
             obj[key] = this[key];
             return obj;
         }, {});
@@ -140,3 +131,4 @@ export default class DataStorage {
         })
     }
 }
+// 
