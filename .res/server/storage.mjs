@@ -69,29 +69,32 @@ export default class DataStorage {
     
     static #loadRoot(dirPath) {
         const ents = this.fl.folder(dirPath, { recursive: true, withFileTypes: true });
-        const root = ents.reduce((root, ent) => {
+        const root = new NodeCollection();
+        ents.forEach(ent => {
             if (ent.isFile()) {
                 const parentPath = ent.parentPath.replace(/\\/g, '/');
                 const filePath = `/${parentPath}/${ent.name}`;
                 root.add(filePath);
             }
-            return root;
-        }, new NodeCollection());
-        return root.get(dirPath);
+        });
+        return root.get( dirPath);
     }
     
     static #loadMap(map) {
-        const common = new NodeCollection()
-        map.array.forEach(name => {
-            common.add(path.join("local", name));
+        const common = {}
+        map.forEach(name => {
+            const namePath = path.join("local", name);
+            common[name] = this.#loadRoot()
         });
-        Object.assign(this, common);
     }
 
     static load(loader) {
         this.fl = loader;
+
+        this.#loadSave();
         const dialoguesPath = path.join("local", "data", "dialogues.json");
         this.dialogues = fl.json(dialoguesPath);
+        
         this.#loadMap([
             "pages",
             "chars",
@@ -99,20 +102,32 @@ export default class DataStorage {
             "sounds",
             "scenes"
         ]);
-        this.#loadSave();
+    }
+
+    static #get(keys) {
+        return keys.reduce((obj, key) => {
+            obj[key] = this[key];
+            return obj;
+        }, {});
     }
     
     static gather(pageTitle) {
         const page = this.fl.html(pageTitle);
         if (page.code !== 200) return;
         
-        const chars = page.data.match(/(?<=id=").+?(?="\s+class="character")/g);
+        const charNames = page.data.match(/(?<=id=").+?(?="\s+class="character")/g)
+        const chars = charNames.reduce((folder, name) => {
+            folder[name] = this.chars[name];
+            return 
+        }, {});
         
-        const { save, icons, sounds, models }
+        ["save", "icons", "sounds", "models"].reduce((common, folder) => {
+            common[folder] = Object.assign(this[folder], this.pages[pageTitle][folder]);
+        }, {});
 
         {
-            save: this.save,
-            chars: chars.map(name => this.chars[name])
+            save,
+            chars
         }
 
         if (chars.length) {
@@ -131,3 +146,4 @@ export default class DataStorage {
         })
     }
 }
+// 
