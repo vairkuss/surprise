@@ -63,8 +63,8 @@ export default class DataStorage {
 
     static writeSave(save) {
         Object.assign(this.save, save);
-        const data = JSON.stringify(this.save);
-        fs.writeFileSync(this.#savePath, data);
+        const saveData = JSON.stringify(this.save);
+        fs.writeFileSync(this.#savePath, saveData);
     }
     
     static #loadRoot(dirPath) {
@@ -81,10 +81,10 @@ export default class DataStorage {
     }
     
     static #loadMap(map) {
-        const common = map.reduce((obj, key) => {
-            obj[key] = this.#loadRoot(path.join("local", key));
-            return obj;
-        }, {});
+        const common = new NodeCollection()
+        map.array.forEach(name => {
+            common.add(path.join("local", name));
+        });
         Object.assign(this, common);
     }
 
@@ -105,15 +105,28 @@ export default class DataStorage {
     static gather(pageTitle) {
         const page = this.fl.html(pageTitle);
         if (page.code !== 200) return;
-
+        
         const chars = page.data.match(/(?<=id=").+?(?="\s+class="character")/g);
         
         const { save, icons, sounds, models }
 
-        return Object.assign(meta, { save,
+        {
+            save: this.save,
+            chars: chars.map(name => this.chars[name])
+        }
+
+        if (chars.length) {
+            Object.assign(meta, {
+
+            })
+        }
+        return Object.assign(meta, {
+            save,
             chars: chars.reduce((chars, name) => {
                 chars[name] = this.chars[name];
                 return chars;
+            }, {})
+        })
             }, {})
         })
     }
