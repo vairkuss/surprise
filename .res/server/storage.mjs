@@ -47,14 +47,19 @@ class NodeCollection {
 export default class DataStorage {
     
     static #savePath = path.join("local", "data", "save.json");
-    static #loadKeys = [
-            "data",
-            "pages",
-            "chars",
-            "icons",
-            "sounds",
-            "scenes"
-        ];
+    
+    static #loadSave() {
+        this.save = this.fl.json(this.#savePath);
+        if (!this.save) {
+            this.writeSave({
+                stage: 0,
+                talked: {},
+                lists: {},
+                highest: [],
+                best: 0
+            });
+        }
+    }
 
     static writeSave(save) {
         Object.assign(this.save, save);
@@ -85,33 +90,25 @@ export default class DataStorage {
 
     static load(loader) {
         this.fl = loader;
-        this.#loadMap();
-        if (!fs.existsSync(this.#savePath)) {
-            this.writeSave({
-                stage: 0,
-                talked: {},
-                lists: {},
-                highest: [],
-                best: 0
-            })
-        }
-    }
-
-    static #gatherMap(map) {
-        return map.reduce((obj, key) => {
-            obj[key] = this[key];
-            return obj;
-        }, {});
+        const dialoguesPath = path.join("local", "data", "dialogues.json");
+        this.dialogues = fl.json(dialoguesPath);
+        this.#loadMap([
+            "pages",
+            "chars",
+            "icons",
+            "sounds",
+            "scenes"
+        ]);
+        this.#loadSave();
     }
     
     static gather(pageTitle) {
         const page = this.fl.html(pageTitle);
         if (page.code !== 200) return;
-        
-        // TODO
-        const meta = this.#gatherMap(["save", "", "", ""]);
 
         const chars = page.data.match(/(?<=id=").+?(?="\s+class="character")/g);
+        
+        const { save, icons, sounds, models }
 
         return Object.assign(meta, { save,
             chars: chars.reduce((chars, name) => {
