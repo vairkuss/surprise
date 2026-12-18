@@ -56,6 +56,15 @@ export default class DataStorage {
             "scenes"
         ];
 
+    static #loadKeys = [
+            "data",
+            "pages",
+            "chars",
+            "icons",
+            "sounds",
+            "scenes"
+        ];
+
     static writeSave(save) {
         Object.assign(this.save, save);
         const saveData = JSON.stringify(this.save);
@@ -125,6 +134,8 @@ export default class DataStorage {
             chars: chars.reduce((chars, name) => {
                 chars[name] = this.chars[name];
                 return chars;
+            }, {})
+        })
             }, {})
         })
     }
