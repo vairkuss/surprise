@@ -85,7 +85,8 @@
               "title": "write-lyrics"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -226,25 +227,25 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "obsidian-importer:Open Importer": false,
       "switcher:Відкрити провідник файлів": false,
       "graph:Граф": false,
       "canvas:Створити нове полотно": false,
       "daily-notes:Сьогоднішня нотатка": false,
       "templates:Вставити шаблон": false,
       "command-palette:Відкрити меню команд": false,
-      "bases:Створити нову базу": false
+      "bases:Створити нову базу": false,
+      "obsidian-importer:Open Importer": false
     }
   },
-  "active": "8ac4a97a96b97ff6",
+  "active": "259aefd359c04a34",
   "lastOpenFiles": [
+    "ideas.md",
     "index.md",
     "presentation/presentation.md",
     "web/layout/presentation-page.md",
     "web/layout/navigation.md",
     "web/layout/secret-page.md",
     "games/secret-arg.md",
-    "ideas.md",
     "surprise.md",
     "web/layout/music-library-page.md",
     "chronology/stage3.md",

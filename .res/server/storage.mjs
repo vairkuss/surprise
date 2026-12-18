@@ -48,7 +48,18 @@ export default class DataStorage {
     
     static #savePath = path.join("local", "data", "save.json");
     
-    static
+    static #loadSave() {
+        this.save = this.fl.json(this.#savePath);
+        if (!this.save) {
+            this.writeSave({
+                stage: 0,
+                talked: {},
+                lists: {},
+                highest: [],
+                best: 0
+            });
+        }
+    }
 
     static writeSave(save) {
         Object.assign(this.save, save);
@@ -79,6 +90,11 @@ export default class DataStorage {
 
     static load(loader) {
         this.fl = loader;
+
+        this.#loadSave();
+        const dialoguesPath = path.join("local", "data", "dialogues.json");
+        this.dialogues = fl.json(dialoguesPath);
+        
         this.#loadMap([
             "pages",
             "chars",
@@ -86,15 +102,6 @@ export default class DataStorage {
             "sounds",
             "scenes"
         ]);
-        if (!fs.existsSync(this.#savePath)) {
-            this.writeSave({
-                stage: 0,
-                talked: {},
-                lists: {},
-                highest: [],
-                best: 0
-            });
-        }
     }
 
     static #get(keys) {
@@ -107,12 +114,20 @@ export default class DataStorage {
     static gather(pageTitle) {
         const page = this.fl.html(pageTitle);
         if (page.code !== 200) return;
-         
-        const chars = page.data.match(/(?<=id=").+?(?="\s+class="character")/g);
+        
+        const charNames = page.data.match(/(?<=id=").+?(?="\s+class="character")/g)
+        const chars = charNames.reduce((folder, name) => {
+            folder[name] = this.chars[name];
+            return 
+        }, {});
+        
+        ["save", "icons", "sounds", "models"].reduce((common, folder) => {
+            common[folder] = Object.assign(this[folder], this.pages[pageTitle][folder]);
+        }, {});
 
         {
-            save: this.save,
-            chars: chars.map(name => this.chars[name])
+            save,
+            chars
         }
 
         if (chars.length) {
