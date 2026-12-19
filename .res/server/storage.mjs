@@ -10,14 +10,10 @@ class NodeCollection {
     
     #parseNames(href) {
         const { name, dir } = path.parse(href);
-        const icon = name.replace(/-(.)/g, (_, x) => x.toUpperCase());
-        const rawNames = dir.split('/').concat(icon);
-        const parsed = rawNames.reduce((names, name) => {
-            if (name) names.push(name);
-            return names;
-        }, []);
-        console.log("parsed: ", parsed);
-        return parsed;
+        const camelCase = name.replace(/-(\w)/g, (_, x) => x.toUpperCase());
+        const delimeters = camelCase.replaceAll("-", "_");
+        const validKeyName = delimeters.replace(/^(\d)/, "A$1");
+        return dir.split('/').concat(validKeyName).filter(Boolean);
     }
     
     constructor(href, data) {
@@ -41,6 +37,19 @@ class NodeCollection {
             return folder?.[name];
         }, this);
     }
+
+    merge(root) {
+        root.__NAMES.forEach(name => {
+            if (root[name] instanceof String) {
+                this[name] ??= root[name];
+            } else if (this[name] && typeof this[name] === "object") {
+                this[name].merge(root[name]);
+            } else {
+                this[name] ??= Object.create(Object.getPrototypeOf(this));
+                Object.assign(this[name], root[name]);
+            }
+        });
+    }
 }
 
 
@@ -51,20 +60,19 @@ export default class DataStorage {
     static #loadSave() {
         this.save = this.fl.json(this.#savePath);
         if (!this.save) {
-            this.writeSave({
+            this.writeSave();
+        }
+    }
+
+    static writeSave(save) {
+        this.save = Object.assign({
                 stage: 0,
                 talked: {},
                 lists: {},
                 highest: [],
                 best: 0
-            });
-        }
-    }
-
-    static writeSave(save) {
-        Object.assign(this.save, save);
-        const saveData = JSON.stringify(this.save);
-        fs.writeFileSync(this.#savePath, saveData);
+            }, this.save, save);
+        fs.writeFileSync(this.#savePath, JSON.stringify(this.save));
     }
     
     static #loadRoot(dirPath) {
@@ -77,14 +85,14 @@ export default class DataStorage {
                 root.add(filePath);
             }
         });
-        return root.get( dirPath);
+        return root.get(dirPath);
     }
     
     static #loadMap(map) {
         const common = {}
         map.forEach(name => {
             const namePath = path.join("local", name);
-            common[name] = this.#loadRoot()
+            common[name] = this.#loadRoot(namePath);
         });
     }
 
@@ -93,7 +101,7 @@ export default class DataStorage {
 
         this.#loadSave();
         const dialoguesPath = path.join("local", "data", "dialogues.json");
-        this.dialogues = fl.json(dialoguesPath);
+        this.dialogues = this.fl.json(dialoguesPath);
         
         this.#loadMap([
             "pages",
@@ -112,36 +120,33 @@ export default class DataStorage {
     }
     
     static gather(pageTitle) {
-        const page = this.fl.html(pageTitle);
-        if (page.code !== 200) return;
+        const pageHTML = this.fl.html(pageTitle);
+        if (pageHTML.code !== 200) return;
         
-        const charNames = page.data.match(/(?<=id=").+?(?="\s+class="character")/g)
-        const chars = charNames.reduce((folder, name) => {
-            folder[name] = this.chars[name];
-            return 
-        }, {});
+        const meta = new NodeCollection();
+
+        ["save", "icons", "music"].forEach(key => {
+            meta[key] = this[key];
+        });
+
+        meta.merge(this.pages[pageTitle]);
+
+        const charNames = pageHTML.data.match(/(?<=id=").+?(?="\s+class="character")/g)
         
-        ["save", "icons", "sounds", "models"].reduce((common, folder) => {
-            common[folder] = Object.assign(this[folder], this.pages[pageTitle][folder]);
-        }, {});
+        if (charNames.length) {
+            const chars = charNames.reduce((folder, name) => {
+                folder[name] = this.chars[name];
+                return folder;
+            }, {});
 
-        {
-            save,
-            chars
-        }
-
-        if (chars.length) {
-            Object.assign(meta, {
-
-            })
+            const replicas = this.dialogues[this.save.stage][pageTitle];
+            Object.assign(meta, { chars, replicas });
         }
         return Object.assign(meta, {
             save,
             chars: chars.reduce((chars, name) => {
                 chars[name] = this.chars[name];
                 return chars;
-            }, {})
-        })
             }, {})
         })
     }

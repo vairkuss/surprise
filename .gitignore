@@ -1,3 +1,10 @@
-.res/deps/node_modules/*
-.res/local/data/save.json
-.vscode/*
+#editor
+.vscode/
+
+#deps
+node_modules/
+
+#local
+wipki/
+save.json
+playlists.json

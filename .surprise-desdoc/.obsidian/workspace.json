@@ -11,10 +11,17 @@
             "id": "14e856a8e76ce67b",
             "type": "leaf",
             "state": {
-              "type": "graph",
-              "state": {},
-              "icon": "lucide-git-fork",
-              "title": "Граф"
+              "type": "canvas",
+              "state": {
+                "file": "web/layout/website-plan.canvas",
+                "viewState": {
+                  "x": -994.5294885469775,
+                  "y": -71.43459233158677,
+                  "zoom": -0.4275333729693897
+                }
+              },
+              "icon": "lucide-layout-dashboard",
+              "title": "website-plan"
             }
           }
         ]
@@ -169,18 +176,19 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "switcher:Меню быстрого перехода": false,
-      "graph:Граф": false,
-      "canvas:Создать новый холст": false,
-      "daily-notes:Сегодняшняя заметка": false,
-      "templates:Вставить шаблон": false,
-      "command-palette:Открыть палитру команд": false,
-      "bases:Создать новую базу": false,
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
       "obsidian-importer:Open Importer": false
     }
   },
   "active": "14e856a8e76ce67b",
   "lastOpenFiles": [
+    "web/layout/navigation.md",
     "animations.md",
     "elements.md",
     "Без названия.base",

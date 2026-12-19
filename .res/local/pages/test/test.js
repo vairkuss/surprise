@@ -49,7 +49,7 @@ function load(path) {
 }
 
 
-load("../models/test/test.glb").then(model => {
+load("./res/scenes/test.glb").then(model => {
     
     model.position.set(0, 0, 0);
     model.rotation.set(0, 0, 0);
