@@ -4,24 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "ca21e2d949c5dfe1",
+        "id": "8a8b0824f9cb6467",
         "type": "tabs",
         "children": [
           {
-            "id": "14e856a8e76ce67b",
+            "id": "561392d475e256cf",
             "type": "leaf",
             "state": {
-              "type": "canvas",
+              "type": "markdown",
               "state": {
-                "file": "web/layout/website-plan.canvas",
-                "viewState": {
-                  "x": -994.5294885469775,
-                  "y": -71.43459233158677,
-                  "zoom": -0.4275333729693897
-                }
+                "file": "web/characters/virko.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "lucide-layout-dashboard",
-              "title": "website-plan"
+              "icon": "lucide-file",
+              "title": "virko"
             }
           }
         ]
@@ -44,10 +41,12 @@
               "type": "file-explorer",
               "state": {
                 "sortOrder": "alphabetical",
-                "autoReveal": false
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
               },
               "icon": "lucide-folder-closed",
-              "title": "Файловый менеджер"
+              "title": "Files"
             }
           },
           {
@@ -186,8 +185,9 @@
       "obsidian-importer:Open Importer": false
     }
   },
-  "active": "14e856a8e76ce67b",
+  "active": "561392d475e256cf",
   "lastOpenFiles": [
+    "web/layout/website-plan.canvas",
     "web/layout/navigation.md",
     "animations.md",
     "elements.md",
@@ -214,7 +214,6 @@
     "music.md",
     "short-about.md",
     "2026-05-14.md",
-    "Без названия.canvas",
-    "images.md"
+    "Без названия.canvas"
   ]
 }
