@@ -60,14 +60,13 @@
                 { "id": "virko", "pose": "show", "text": "Здесь есть пара секретов..", "after": "pause"},
                 { "id": "virko", "pose": "show", "text": "Ой, точно!" }
               ],
-              [ { "id": "virko", "pose": "show", "text": "Я вспомнил!" }],
-              [ { "id": "virko", "pose": "show", "text": "Приглашаю Вас на следующую страницу~" }],
+              { "id": "virko", "pose": "show", "text": "Я вспомнил!" },
+              { "id": "virko", "pose": "show", "text": "Приглашаю Вас на следующую страницу~" },
               [
-                { "id": "virko", "pose": "show", "after": "hide:d,pause" },
+                { "id": "virko", "pose": "show", "text": "§hide:d,pause§" },
                 { "id": "infi",  "pose": "wave", "text": "..." }
               ],
-              { "id": "infi",  "pose": "wave", "text": "Куда это он?..  o_Ō\"" },
-              { "id": "infi",  "pose": "wave", "hide": "d" }
+              { "id": "infi",  "pose": "wave", "text": "Куда это он?..  o_Ō§pose:wave,hide:d§" }
             ],
             "event": "catchUpTutorial"
           },
@@ -76,14 +75,10 @@
             "before": { "infi": "smile" },
             "replicas": [
               { "id": "virko", "pose": "show", "text": "Меня зовут Вирко, §pose:show§я парень Инфи" },
-              [
-                { "id": "infi",  "pose": "wave" }, 
-                { "id": "virko", "pose": "show", "text": "..." }
-              ],
-              { "id": "virko", "pose": "show", "text": "А..§pause§ Ну да.." },
-              { "id": "virko", "pose": "show", "text": "Точно.." },
-              { "id": "virko", "pose": "show", "text": "..." },
-              { "id": "virko", "pose": "show", "text": "Неловко выходит.." }
+              { "id": "virko", "pose": "show", "text": "У меня немного запутанный и странный лор, но мы это опустим" },
+              { "id": "virko", "pose": "show", "text": "Я очень люблю Инфи" },
+              { "id": "virko", "pose": "show", "text": "..и покушать" },
+              { "id": "virko", "pose": "show", "text": "Больше пока рассказать не смогу" }
             ],
             "choice": { "*промолчать*": null, "": 3, "Ещё кое-что..": 0 }
           }
@@ -111,7 +106,7 @@
 
           {
             "replicas": [
-              { "id": "infi", "pose": "wave", "text": "Холосо  uwu" }
+              { "id": "infi", "pose": "wave", "text": "Холосо..  uwu\"" }
             ]
           }
         ]
