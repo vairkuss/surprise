@@ -2,5 +2,12 @@
     "workbench.startupEditor": "none",
     "workbench.sideBar.location": "left",
     "workbench.secondarySideBar.defaultVisibility": "hidden",
-    "chat.disableAIFeatures": true
+    "chat.disableAIFeatures": true,
+
+    "json.schemas": [
+        {
+            "fileMatch": [ "/dialogues.json" ],
+            "url": "./.res/local/data/dialogues.schema.json"
+        }
+    ]
 }
