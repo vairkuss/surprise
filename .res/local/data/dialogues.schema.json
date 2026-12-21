@@ -1,66 +1,121 @@
 {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://work.loguert.virko/surprise/dialogues-schema",
-    
-    
-    "$defs": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://work.loguert.virko/surprise/dialogues-schema",
 
-        "replica": {
-            "type": "object",
-            "properties": {
-                "id":   { "enum": [ "infi", "virko" ] },
-                "pose": { "type": "string" },
-                "text": { "type": "string" }
-            },
-            "required": [ "id" ]
-        },
 
-        "replicas": {
-            "type": "array",
-            "anyOf": [
-                { "$ref": "#/$defs/replica" },
-                {
-                    "type": "array",
-                    "items": { "$ref": "#/$defs/replica"}
-                }
-            ]
-        },
-        
-        "conv": {
-            "type": "object",
-            "properties": {
-                "before": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "infi": { "type": "string" },
-                            "virko": { "type": "string" }
-                        },
-                        "oneOf": [
-                            { "required": ["infi"] },
-                            { "required": ["virko"] }
-                        ]
-                    }
-                },
-                "replicas": {
-                    "$ref": "#/$defs/replicas"
-                }
-            }
-        },
-        
-        "case": {},
-        
-        "page": {},
-        
-        "stage": {}
-    },
-    
+  "$defs": {
 
-    "type": "array",
-    "items": {
-        "stage": { "$ref": "#/$defs/stage" }
-    },
-    "minItems": 6,
-    "maxItems": 6
+		"chars": {
+			"type": "array",
+			"items": { "type": "string" }
+		},
+
+		"replica": {
+			"type": "object",
+			"properties": {
+				"id":    { "type": "integer" },
+				"pose":  { "type": "string" },
+				"text":  { "type": "string" }
+			},
+			"required": [ "id" ]
+		},
+		
+		"replicas": {
+			"type": "array",
+			"items": {
+				"anyOf": [
+					{ "$ref": "#/$defs/replica" },
+					{
+						"type": "array",
+						"items": { "$ref": "#/$defs/replica" }
+					}
+				]
+			}
+		},
+		
+		"choice": {
+			"anyOf": [
+				{ "type": "null" },
+				{ "type": "integer" },
+				{ "type": "string" },
+				{
+					"type": "array",
+					"prefixItems": [
+						{ "type": "string" },
+						{ "type": "integer" },
+						{ "type": "integer" }
+					],
+					"items": false,
+					"minItems": 1,
+					"maxItems": 3
+				}
+			]
+		},
+
+    "excerpt": {
+      "type": "object",
+      "properties": {
+        "chars": { "$ref": "#/$defs/chars" },
+				"intro": { "$ref": "#/$defs/replicas" },
+        "replicas": { "$ref": "#/$defs/replicas" },
+        "choice": {
+					"oneOf": [
+						{ "$ref": "#/$defs/choice" },
+						{ 
+							"type": "object",
+							"patternProperties": {
+								"": { "$ref": "#/$defs/choice" }
+							}
+						}
+					]
+        },
+				"cache": { "type": "string" },
+				"event": { "type": "string" }
+			}
+		},
+
+		"conversation": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/excerpt"
+			}
+		},
+
+		"target": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/conversation"
+			}
+		},
+
+		"page": {
+			"type": "object",
+			"patternProperties": {
+				"":  { "$ref": "#/$defs/target" }
+			},
+			"additionalProperties": false
+		},
+
+		"stage": {
+			"type": "object",
+			"properties": {
+				"INFILAXY": { "$ref": "#/$defs/page" },
+				"WHOAMIXY": { "$ref": "#/$defs/page" },
+				"SHELFAXY": { "$ref": "#/$defs/page" },
+				"BEASTAXY": { "$ref": "#/$defs/page" },
+				"BL4CKSQR": { "$ref": "#/$defs/page" }
+			},
+			"additionalProperties": false
+		}
+	},
+
+
+	"type": "array",
+	"items": {
+		"type": "object",
+
+		"$ref": "#/$defs/stage"
+	},
+	"minItems": 6,
+	"maxItems": 6
 }

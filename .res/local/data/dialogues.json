@@ -5,25 +5,24 @@
       "intro": [
         [
           {
-            "before": { "infi": "wave" },
-            "replicas": [
-              { "id": "virko", "pose": "show", "text": "Здравствуйте!" },
-              { "id": "virko", "pose": "show", "text": "Добро пожаловать в ~лимбо~" },
-              { "id": "virko", "pose": "show", "text": "Ну, ежу понятно, что тут просто главная страница сайта.." },
-              { "id": "virko", "pose": "show", "text": "Но я называю это место так, для ~атмосферы~" },
-              { "id": "infi",  "pose": "wave", "text": "Привеет~ :3" },
-              { "id": "infi",  "pose": "wave", "text": "Ты меня много раз уже видел, и я тебя" },
-              { "id": "infi",  "pose": "wave", "text": "Я так рад наконец-то встретиться! ^^" },
-              { "id": "virko", "pose": "show", "text": "Осмотритесь, исследуйте, здесь Вы полностью свободны" },
-              { "id": "infi",  "pose": "wave", "text": "Если захочешь поболтать - нажми на меня! Ow<~°" },
-              { "id": "infi",  "pose": "show", "text": "...§pause§блин" },
+            "chars": [ "infi", "virko" ],
+            "intro": [
+              { "id": 1, "pose": "show", "text": "Здравствуйте!" },
+              { "id": 1, "pose": "show", "text": "Добро пожаловать в ~лимбо~" },
+              { "id": 1, "pose": "show", "text": "Ну, ежу понятно, что тут просто главная страница сайта.." },
+              { "id": 1, "pose": "show", "text": "Но я называю это место так, для ~атмосферы~" },
+              { "id": 0, "pose": "wave", "text": "Привеет~ :3" },
+              { "id": 0, "pose": "wave", "text": "Я так рад наконец-то встретиться!  Ow<~°" },
+              { "id": 0, "pose": "show", "text": "...§pause,pose:wave§блин" },
               [
-                { "id": "infi",  "pose": "show", "text": "А как тебе отвечать? Через экран что-то ничего не слышно.." },
-                { "id": "virko",  "pose": "show", "text": "Хмм.." }
+                { "id": 0,  "pose": "wave", "text": "А как тебе отвечать? Через экран что-то ничего не слышно.." },
+                { "id": 1,  "pose": "show", "text": "Хмм.." }
               ],
-              { "id": "virko",  "pose": "show", "text": "О! У меня идея!" }
+              { "id": 1,  "pose": "show", "text": "О! Идея!" },
+              { "id": 1,  "pose": "show", "text": "Вот, это Вам жетон, Хозяин" }
             ],
-            "choice": { "Хорошо": null }
+            "choice": { "Спасибо!": ["virko", 0] },
+            "cache": "Completed"
           }
         ]
       ],
@@ -31,56 +30,73 @@
       "virko": [
         [
           {
-            "before": { "infi": "smile" },
             "replicas": [
-              { "id": "virko", "pose": "show", "text": "" },
-              { "id": "virko", "pose": "show", "text": "" },
-              { "id": "virko", "pose": "show", "text": "" },
-              { "id": "virko", "pose": "show", "text": "" },
-              { "id": "virko", "pose": "show", "text": "" },
-              { "id": "infi",  "pose": "wave", "text": "" }
+              { "id": 0, "pose": "show", "text": "Когда я делал этот сайт, я представлял себе, как Вы его будете исследовать" },
+              { "id": 0, "pose": "show", "text": "Хотелось бы, чтобы Вы хорошо провели время" },
+              { "id": 0, "pose": "show", "text": "Пришлось потупить много, но я надеюсь, результат Вам понравится" },
+              { "id": 1, "pose": "wave", "text": "Эй!" },
+              { "id": 1, "pose": "wave", "text": "Давай больше не ломай четвертую стену  ò⩊ó" },
+              { "id": 0, "pose": "show", "text": "А, да, так будет лучше" },
+              { "id": 0, "pose": "show", "text": "Хорошо, Хозяин" }
+            ]
+          }
+        ],
+        
+        [
+          {
+            "replicas": [
+              { "id": 0, "pose": "show", "text": "Да, Хозяин?" }
             ],
             "choice": {
               "Как дела?": 1,
-              "Расскажи про себя": 2,
-              "Почему \"лимбо\"?": 3,
-              "Что здесь есть?": 4,
-              "Я случайно": 5,
-              "Дай тебя погладить": -1
+              "Что здесь есть?": 3,
+              "Я случайно": 4,
+              "Дай тебя погладить": 5
             }
           },
 
           {
-            "before": { "infi": "smile" },
-            "replicas": [
-              { "id": "virko", "pose": "show", "text": "На самом деле, не так уж и много" },
-              { "id": "virko", "pose": "show", "text": "Большую часть времени и ресурсов я потратил на визуал и оформление" },
-              { "id": "virko", "pose": "show", "text": "Дайте-ка подумать.." },
-              [
-                { "id": "virko", "pose": "show", "text": "Здесь есть пара секретов..", "after": "pause"},
-                { "id": "virko", "pose": "show", "text": "Ой, точно!" }
-              ],
-              { "id": "virko", "pose": "show", "text": "Я вспомнил!" },
-              { "id": "virko", "pose": "show", "text": "Приглашаю Вас на следующую страницу~" },
-              [
-                { "id": "virko", "pose": "show", "text": "§hide:d,pause§" },
-                { "id": "infi",  "pose": "wave", "text": "..." }
-              ],
-              { "id": "infi",  "pose": "wave", "text": "Куда это он?..  o_Ō§pose:wave,hide:d§" }
+            "intro": [
+              { "id": 0, "pose": "show", "text": "Я готовился год, работал" },
+              { "id": 0, "pose": "show", "text": "И этот день наконец-то настал!" }
             ],
-            "event": "catchUpTutorial"
+            "replicas": [
+              { "id": 0, "pose": "show", "text": "Сейчас я очень сильно радуюсь" },
+              { "id": 0, "pose": "show", "text": "А у Вас как?" }
+            ],
+            "choice": {
+              "Гуд": null,
+              "Нормик": 6,
+              "Могло быть и лучше..": 7
+            }
           },
 
           {
-            "before": { "infi": "smile" },
+            "chars": [ "infi" ],
             "replicas": [
-              { "id": "virko", "pose": "show", "text": "Меня зовут Вирко, §pose:show§я парень Инфи" },
-              { "id": "virko", "pose": "show", "text": "У меня немного запутанный и странный лор, но мы это опустим" },
-              { "id": "virko", "pose": "show", "text": "Я очень люблю Инфи" },
-              { "id": "virko", "pose": "show", "text": "..и покушать" },
-              { "id": "virko", "pose": "show", "text": "Больше пока рассказать не смогу" }
+              { "id": 0, "pose": "show", "text": "На самом деле не так много" },
+              { "id": 0, "pose": "show", "text": "Большую часть времени и ресурсов я потратил на визуал и оформление" },
+              { "id": 0, "pose": "show", "text": "Дайте-ка подумать.." },
+              { "id": 0, "pose": "show", "text": "Тут есть пара секретов..§pause,pose:show§Ой, точно!" },
+              { "id": 0, "pose": "show", "text": "Вспомнил!" },
+              { "id": 0, "pose": "show", "text": "Приглашаю Вас на следующую страницу~" },
+              [
+                { "id": 0, "pose": "show", "text": "§hide:d,pause§" },
+                { "id": 1, "pose": "wave", "text": "..." }
+              ],
+              { "id": 1, "pose": "wave", "text": "Куда это он?..  o_Ō§wait,hide:d§" }
             ],
-            "choice": { "*промолчать*": null, "": 3, "Ещё кое-что..": 0 }
+            "event": "catchUpTutorial"
+          },
+          
+          {
+            "intro": [
+              { "id": 0, "pose": "show", "text": "Большое спасибо, Хозяин" }
+            ],
+            "replicas": [
+              { "id": 0, "pose": "show", "text": "Будьте любезны!" }
+            ],
+            "choice": -1
           }
         ]
       ],
@@ -90,24 +106,44 @@
         [
           {
             "replicas": [
-              { "id": "infi", "pose": "wave", "text": "Мрр~? owO" }
+              { "id": 0, "pose": "wave", "text": "Мрр~  owO?" }
             ],
-            "choice": { "Расскажи о себе": 1, "Можно тебя погладить?": -1, "Я случайно": 2 }
+            "choice": {
+              "Как дела?": 1,
+              "Пр пушистость": 2,
+              "Я случайно": 3,
+              "Можно тебя погладить?": 4
+            }
           },
 
           {
             "replicas": [
-              { "id": "infi", "pose": "wave", "text": "Я Инфи, " },
-              { "id": "infi", "pose": "wave", "text": "" },
-              { "id": "infi", "pose": "wave", "text": "" }
+              { "id": 0, "pose": "wave", "text": "" },
+              { "id": 0, "pose": "wave", "text": "" }
             ],
             "choice": { "Ещё кое-что..": 0, "Классн": null }
           },
 
           {
             "replicas": [
-              { "id": "infi", "pose": "wave", "text": "Холосо..  uwu\"" }
+              { "id": 0, "pose": "wave", "text": "Мяв!  ^.^" }
             ]
+          },
+
+          {
+            "replicas": [
+              { "id": 0, "pose": "wave", "text": "Холосо..  u⩊u\"" }
+            ]
+          },
+          
+          {
+            "intro": [
+              { "id": 0, "pose": "wave", "text": "Ой, спасиб!" }
+            ],
+            "replicas": [
+              { "id": 0, "pose": "wave", "text": "Конеш, г" }
+            ],
+            "choice": -1
           }
         ]
       ]
