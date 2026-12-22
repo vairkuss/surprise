@@ -1,5 +1,3 @@
-/* Page Loader */
-
 import PageBuilder from "./PF.mjs";
 import PageController from "./PC.mjs";
 
@@ -7,7 +5,7 @@ import PageController from "./PC.mjs";
 class PageLoader {
 
     static #parseData(rawData) {
-        data = JSON.parse(rawData);
+        const data = JSON.parse(rawData);
         if (data && typeof data === "object") {   
             for (const key in data) {
                 data[key] = this.#parseData(data[key]);
@@ -17,13 +15,15 @@ class PageLoader {
     }
     
     static #loadIcons() {
-        for (const name in window.data.icons.named) {
+        const { icons } = window.data;
+        console.log(icons)
+        icons.named.__NAMES.forEach(name => {
             const tree = new DOMParser().parseFromString(icons.named[name], "image/svg+xml");
             icons.named[name] = tree.querySelector(":root");
-        }
-        icons.random = window.data.icons.random.map(icon => {
+        })
+        icons.random.forEach((icon, i) => {
             const tree = new DOMParser().parseFromString(icon, "image/svg+xml");
-            return tree.querySelector(":root");
+            icons.random[i] = tree.querySelector(":root");
         });
     }
 
@@ -48,7 +48,9 @@ class PageLoader {
         });
 
         const rawData = await res.text();
-        window.data = this.#parseData(rawData);
+        console.log(rawData)
+        window.data = JSON.parse(rawData);
+        // window.data = this.#parseData(rawData);
         
         this.#loadIcons();
         this.#loadRes(window.data.imgs, href => {

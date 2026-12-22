@@ -1,5 +1,3 @@
-/* Data Storage */
-
 import path from "path";
 import fs from "fs";
 
@@ -10,10 +8,7 @@ class NodeCollection {
     
     #parseNames(href) {
         const { name, dir } = path.parse(href);
-        const camelCase = name.replace(/-(\w)/g, (_, x) => x.toUpperCase());
-        const delimeters = camelCase.replaceAll("-", "_");
-        const validKeyName = delimeters.replace(/^(\d)/, "A$1");
-        return dir.split('/').concat(validKeyName).filter(Boolean);
+        return dir.split('/').concat(name).filter(Boolean);
     }
     
     constructor(href, data) {
@@ -66,12 +61,12 @@ export default class DataStorage {
 
     static writeSave(save) {
         this.save = Object.assign({
-                stage: 0,
-                talked: {},
-                lists: {},
-                highest: [],
-                best: 0
-            }, this.save, save);
+            stage: 0,
+            talked: {},
+            lists: {},
+            highest: [],
+            best: 0
+        }, this.save, save);
         fs.writeFileSync(this.#savePath, JSON.stringify(this.save));
     }
     
@@ -89,10 +84,9 @@ export default class DataStorage {
     }
     
     static #loadMap(map) {
-        const common = {}
         map.forEach(name => {
             const namePath = path.join("local", name);
-            common[name] = this.#loadRoot(namePath);
+            this[name] = this.#loadRoot(namePath);
         });
     }
 
@@ -107,16 +101,8 @@ export default class DataStorage {
             "pages",
             "chars",
             "icons",
-            "sounds",
-            "scenes"
+            "music"
         ]);
-    }
-
-    static #get(keys) {
-        return keys.reduce((obj, key) => {
-            obj[key] = this[key];
-            return obj;
-        }, {});
     }
     
     static gather(pageTitle) {
@@ -143,12 +129,11 @@ export default class DataStorage {
             Object.assign(meta, { chars, replicas });
         }
         return Object.assign(meta, {
-            save,
-            chars: chars.reduce((chars, name) => {
+            save: this.save,
+            chars: charNames.reduce((chars, name) => {
                 chars[name] = this.chars[name];
                 return chars;
             }, {})
         })
     }
 }
-// 

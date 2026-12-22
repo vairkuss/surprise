@@ -1,10 +1,8 @@
-/* File Loader */
-
 import path from "path";
 import fs from "fs";
 
 
-export default class FL { // File Loader
+export default class FileLoader {
     
     constructor(cwd) {
         this.cwd = cwd;
@@ -37,7 +35,7 @@ export default class FL { // File Loader
     }
     
     #collection() {
-        const collectionPath = path.join("client", "framework", "collection.csv");
+        const collectionPath = path.join("local", "data", "collection.csv");
         const collection = this.txt(collectionPath).split('\n');
         return `<ol id="collection"><li>${collection.join("</li><li>")}</li></ol>`;
     }
@@ -50,7 +48,7 @@ export default class FL { // File Loader
     folder(href, options) {
         const code = this.checkPath(href);
         return code
-            ? [`${code}`]
+            ? [`${code}:${href}`]
             : fs.readdirSync(href, options);
     }
 
@@ -76,8 +74,9 @@ export default class FL { // File Loader
     
     json(href) {
         const data = this.txt(href);
-        if (!data) return null;
-        return JSON.parse(data);
+        return data
+            ? JSON.parse(data)
+            : null;
     }
 
     html(title) {

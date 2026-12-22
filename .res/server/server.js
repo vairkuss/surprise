@@ -1,5 +1,3 @@
-/* Surprise Server */
-
 import http from "http";
 
 import DataStorage from "./storage.mjs";
