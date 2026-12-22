@@ -35,7 +35,6 @@
 		
 		"choice": {
 			"anyOf": [
-				{ "type": "null" },
 				{ "type": "integer" },
 				{ "type": "string" },
 				{
@@ -64,7 +63,12 @@
 						{ 
 							"type": "object",
 							"patternProperties": {
-								"": { "$ref": "#/$defs/choice" }
+								"": { 
+									"anyOf": [
+										{ "type": "null" },
+										{ "$ref": "#/$defs/choice" }
+					 				]
+								}
 							}
 						}
 					]

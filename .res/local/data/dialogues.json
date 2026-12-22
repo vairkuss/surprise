@@ -19,9 +19,9 @@
                 { "id": 1,  "pose": "show", "text": "Хмм.." }
               ],
               { "id": 1,  "pose": "show", "text": "О! Идея!" },
-              { "id": 1,  "pose": "show", "text": "Вот, это Вам жетон, Хозяин" }
+              { "id": 1,  "pose": "show", "text": "Вот, держите" }
             ],
-            "choice": { "Спасибо!": ["virko", 0] },
+            "choice": { "Спасиб": ["virko", 0], "Г некст": ["virko", 1] },
             "cache": "Completed"
           }
         ]
@@ -30,6 +30,11 @@
       "virko": [
         [
           {
+            "intro": [
+              [
+                { "id": 0, "pose": "show", "text": "Пожалуйста" }
+              ]
+            ],
             "replicas": [
               { "id": 0, "pose": "show", "text": "Когда я делал этот сайт, я представлял себе, как Вы его будете исследовать" },
               { "id": 0, "pose": "show", "text": "Хотелось бы, чтобы Вы хорошо провели время" },
@@ -152,27 +157,74 @@
   },
 
   {
-    "INFILAXY": {},
+    "INFILAXY": {
+      "presentationInProgress": [],
+      "infi": [],
+      "virko": []
+    },
 
-    "WHOAMIXY": {}
+    "WHOAMIXY": {
+      "slide0": [],
+      "infi0": [],
+      "virko0": [],
+      
+      "slide1": [],
+      "infi1": [],
+      "virko1": [],
+      
+      "slide2": [],
+      "infi2": [],
+      "virko2": [],
+      
+      "slide3": [],
+      "infi3": [],
+      "virko3": [],
+      
+      "slide4": [],
+      "infi4": [],
+      "virko4": [],
+      
+      "slide5": [],
+      "infi5": [],
+      "virko5": []
+    }
   },
 
   {
-    "INFILAXY": {},
-
-    "WHOAMIXY": {},
-
-    "SHELFAXY": {}
+    "INFILAXY": {
+      "infi": []
+    },
+    
+    "WHOAMIXY": {
+      "virko": []
+    },
+    
+    "SHELFAXY": {
+      "virko": []
+    }
   },
 
   {
-    "INFILAXY": {},
+    "INFILAXY": {
+      "infi": [],
+      "virko": []
+    },
+    
+    "WHOAMIXY": {
+      "virko": []
+    },
+    
+    "SHELFAXY": {
+      "virko": []
+    },
 
-    "WHOAMIXY": {},
-
-    "SHELFAXY": {},
-
-    "BEASTAXY": {}
+    "BEASTAXY": {
+      "intro": [],
+      "lvl1": [],
+      "lvl2": [],
+      "lvl3": [],
+      "ending": []
+    }
   },
 
   {
