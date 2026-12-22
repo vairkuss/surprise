@@ -17,9 +17,10 @@
 				"pose":  { "type": "string" },
 				"text":  { "type": "string" }
 			},
-			"required": [ "id" ]
+			"required": [ "id" ],
+			"additionalProperties": false
 		},
-		
+
 		"replicas": {
 			"type": "array",
 			"items": {
@@ -32,17 +33,33 @@
 				]
 			}
 		},
-		
+
 		"choice": {
 			"anyOf": [
-				{ "type": "integer" },
-				{ "type": "string" },
+				{
+					"type": "integer",
+					"$comment": "go to excerpt / if <0 - pat"
+				},
+				{
+					"type": "string",
+					"$comment": "fire event"
+				},
 				{
 					"type": "array",
+					"$comment": "go to",
 					"prefixItems": [
-						{ "type": "string" },
-						{ "type": "integer" },
-						{ "type": "integer" }
+						{
+							"type": "integer",
+							"$comment": "character id"
+						},
+						{
+							"type": "integer",
+							"$comment": "excerpt id"
+						},
+						{
+							"type": "integer",
+							"$comment": "replica id"
+						}
 					],
 					"items": false,
 					"minItems": 1,
@@ -54,20 +71,19 @@
     "excerpt": {
       "type": "object",
       "properties": {
-        "chars": { "$ref": "#/$defs/chars" },
 				"intro": { "$ref": "#/$defs/replicas" },
         "replicas": { "$ref": "#/$defs/replicas" },
         "choice": {
 					"oneOf": [
 						{ "$ref": "#/$defs/choice" },
-						{ 
+						{
 							"type": "object",
 							"patternProperties": {
-								"": { 
+								"": {
 									"anyOf": [
 										{ "type": "null" },
 										{ "$ref": "#/$defs/choice" }
-					 				]
+									]
 								}
 							}
 						}
@@ -75,28 +91,36 @@
         },
 				"cache": { "type": "string" },
 				"event": { "type": "string" }
-			}
-		},
-
-		"conversation": {
-			"type": "array",
-			"items": {
-				"$ref": "#/$defs/excerpt"
-			}
+			},
+			"required": [ "replicas" ],
+			"additionalProperties": false
 		},
 
 		"target": {
 			"type": "array",
-			"items": {
-				"$ref": "#/$defs/conversation"
-			}
+			"items": { "$ref": "#/$defs/excerpt" }
 		},
 
 		"page": {
 			"type": "object",
-			"patternProperties": {
-				"":  { "$ref": "#/$defs/target" }
+			"properties": {
+				"chars": {
+					"type": "array",
+					"items": { "type": "string" }
+				},
+				"intro": {
+					"type": "array",
+					"items": { "$ref": "#/$defs/target" }
+				},
+				"script": {
+					"type": "array",
+					"items": {
+						"type": "array",
+						"items": { "$ref": "#/$defs/target" }
+					}
+				}
 			},
+			"required": [ "chars", "script" ],
 			"additionalProperties": false
 		},
 
@@ -117,7 +141,6 @@
 	"type": "array",
 	"items": {
 		"type": "object",
-
 		"$ref": "#/$defs/stage"
 	},
 	"minItems": 6,

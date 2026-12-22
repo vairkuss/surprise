@@ -1,7 +1,7 @@
 .character {
     --char-size: 40vh;
-    --sprite: url(/local/data/defs.svg);
-    --tail: url(/local/data/defs.svg);
+    --sprite: url(/client/framework/defs.svg);
+    --tail: url(/client/framework/defs.svg);
     --main-color: transparent;
     --sec-color: transparent;
     

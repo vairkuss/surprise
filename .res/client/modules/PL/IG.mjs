@@ -1,7 +1,4 @@
-/* Id Generator */
-
-
-export default class IG { // Id Generator
+export default class IdGenerator {
     
     static #bank = {};
     

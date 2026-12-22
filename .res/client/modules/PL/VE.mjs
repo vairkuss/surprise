@@ -1,9 +1,7 @@
-/* sVg namespace Element */
-
-import IG from "./IG.mjs";
+import IdGenerator from "./IG.mjs";
 
 
-export default class VE { // sVg namespace Element
+export default class VectorElement {
 
     constructor(name, options={}) {
         const { id, cn, fromString: data, parse: donor, parent } = options;
@@ -39,7 +37,7 @@ export default class VE { // sVg namespace Element
 }
 
 
-export class VUE extends VE { // sVg Use Element
+export class UseElement extends VectorElement {
 
     constructor(id, options) {
         super("use", options);
@@ -48,7 +46,7 @@ export class VUE extends VE { // sVg Use Element
 }
 
 
-export class VPE extends VE { // sVg Path Element
+export class PathElement extends VectorElement {
 
     constructor(d, options) {
         super("path", options);
@@ -59,7 +57,7 @@ export class VPE extends VE { // sVg Path Element
 }
 
 
-export class VRE extends VE { // sVg Rect Element
+export class RectElement extends VectorElement {
 
     constructor([w, h], options={}) {
         h = h ?? w;
@@ -75,7 +73,7 @@ export class VRE extends VE { // sVg Rect Element
 }
 
 
-export class VCE extends VE { // sVg Circle Element
+export class CircleElement extends VectorElement {
 
     constructor(r, options={}) {
         super("circle", options);
@@ -91,14 +89,15 @@ export class VCE extends VE { // sVg Circle Element
 }
 
 
-export class VSE extends VE { // sVg Svg Element
+export class SVGElement extends VectorElement {
     
     constructor([w, h], options={}) {
         const { parse } = options;
+        console.log(parse)
         w = w ?? parse?.getAttribute("width") ?? h;
         h = h ?? parse?.getAttribute("height") ?? w;
         super("svg", options);
-        if (!this.getAttribute("id")) IG.add(this.el, "VSE");
+        if (!this.getAttribute("id")) IdGenerator.add(this.el, "VSE");
         if (w && h) {
             this.setAttribute("width", w);
             this.setAttribute("height", h);
@@ -108,9 +107,9 @@ export class VSE extends VE { // sVg Svg Element
     }
     
     #genMask(size, { fill }, donor) {
-        this.defs = new VE("defs", { parent: this.el });
-        this.mask = new VE("mask", { id: `${this.id}-mask`, parent: this.defs.el });
-        this.fill = new VRE(size, { parent: this.el });
+        this.defs = new VectorElement("defs", { parent: this.el });
+        this.mask = new VectorElement("mask", { id: `${this.id}-mask`, parent: this.defs.el });
+        this.fill = new RectElement(size, { parent: this.el });
         this.fill.setAttribute("mask", `url(#${this.mask.id})`);
         this.fill.setAttribute("fill", fill ?? "currentColor");
         if (!donor) return;
@@ -125,7 +124,7 @@ export class VSE extends VE { // sVg Svg Element
             const isElement = child.nodeType === Node.ELEMENT_NODE;
             const isDefs = child instanceof SVGDefsElement;
             if (isElement && !isDefs) {
-                child.append(...VSE.maskFromEl(child));
+                child.append(...SVGElement.maskFromEl(child));
             }
             this.mask.appendChild(child);
         })
@@ -145,9 +144,9 @@ export class VSE extends VE { // sVg Svg Element
     
     addToMask(el) {
         if (el instanceof Element) {
-            const id = el.getAttribute("id") ?? IG.add(el, this.mask.id);
+            const id = el.getAttribute("id") ?? IdGenerator.add(el, this.mask.id);
             const cn = el.getAttribute("class");
-            const use = new VUE(`#${id}`, { cn });
+            const use = new UseElement(`#${id}`, { cn });
             use.setAttribute("style", "filter: opacity(0)");
             use.appendTo(this.el);
         }

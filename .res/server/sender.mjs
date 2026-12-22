@@ -37,7 +37,12 @@ export default class RR { // Request Responder
     }
 
     sendObj(obj) {
-        const data = JSON.stringify(obj);
+        let data;
+        try {
+            data = JSON.stringify(obj);
+        } catch (e) {
+            console.error({ e, obj, data })
+        }
         this.sendFile({ data, ext: "json", code: 200 });
     }
 

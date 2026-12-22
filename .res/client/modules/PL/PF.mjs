@@ -1,6 +1,6 @@
 /* Page Builder */
 
-import { VSE } from "./VE.mjs";
+import { SVGElement } from "./VE.mjs";
 
 
 export default class PageBuilder {
@@ -15,7 +15,7 @@ export default class PageBuilder {
             const donor = window.data.icons.named[name];
             if (donor != null) {
                 text.remove();
-                new VSE([], { parse: donor, parent: icon, fill: "url(#text-grad)" });
+                new SVGElement([], { parse: donor, parent: icon, fill: "url(#text-grad)" });
             }
         });
     }

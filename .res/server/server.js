@@ -78,8 +78,7 @@ const SERVER = http.createServer(async (req, res) => {
         break;        
         
         case "/shutdown":
-            const timestamp = Date.now();
-            const closingTime = new Date(timestamp).toLocaleTimeString("ru-RU");
+            const closingTime = new Date(Date.now()).toLocaleTimeString("ru-RU");
             rr.sendFile(fl.response(503));
             setTimeout(() => {
                 console.info(`\n$ [${closingTime}] Server shutdown`); 
@@ -97,7 +96,6 @@ const SERVER = http.createServer(async (req, res) => {
 
 DataStorage.load(fl);
 SERVER.listen(PORT, () => {
-    const timestamp = Date.now();
-    const launchingTime = new Date(timestamp).toLocaleTimeString("ru-RU");
+    const launchingTime = new Date(Date.now()).toLocaleTimeString("ru-RU");
     console.log(`\n$ [${launchingTime}] Server listening on port ${PORT}`);
 });

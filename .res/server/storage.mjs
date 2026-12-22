@@ -4,31 +4,29 @@ import fs from "fs";
 
 class NodeCollection {
 
-    __NAMES = new Set();
-    
-    #parseNames(href) {
-        const { name, dir } = path.parse(href);
-        return dir.split('/').concat(name).filter(Boolean);
-    }
-    
-    constructor(href, data) {
-        if (href) this.add(href, data);
+    __NAMES = [];
+
+    walk() {
+        return this.__NAMES.map(name => {
+            return this[name].walk?.() || this[name];
+        })
     }
     
     add(href, data) {
-        const [name, ...rest] = this.#parseNames(href);
-        this.__NAMES.add(name);
+        const [name, ...rest] = href.split('/');
+        if (!this.__NAMES.includes(name)) {
+            this.__NAMES.push(name);
+        }
         if (!rest.length) {
             this[name] = data ?? href;
-        } else if (this[name]) {
-            this[name].add(rest.join('/'), data ?? href);
         } else {
-            this[name] = new NodeCollection(rest.join('/'), data ?? href);
+            this[name] ??= new NodeCollection();
+            this[name].add(rest.join('/'), data ?? href);
         }
     }
     
-    get(href) {
-        return this.#parseNames(href).reduce((folder, name) => {
+    followPath(href) {
+        return href.split('/').reduce((folder, name) => {
             return folder?.[name];
         }, this);
     }
@@ -54,9 +52,8 @@ export default class DataStorage {
     
     static #loadSave() {
         this.save = this.fl.json(this.#savePath);
-        if (!this.save) {
-            this.writeSave();
-        }
+        if (this.save) return;
+        this.writeSave();
     }
 
     static writeSave(save) {
@@ -69,18 +66,46 @@ export default class DataStorage {
         }, this.save, save);
         fs.writeFileSync(this.#savePath, JSON.stringify(this.save));
     }
+
+    static #loadDialogues() {
+        const dialoguesPath = path.join("local", "data", "dialogues.json");
+        this.dialogues = this.fl.json(dialoguesPath);
+    }
     
     static #loadRoot(dirPath) {
         const ents = this.fl.folder(dirPath, { recursive: true, withFileTypes: true });
         const root = new NodeCollection();
         ents.forEach(ent => {
-            if (ent.isFile()) {
-                const parentPath = ent.parentPath.replace(/\\/g, '/');
-                const filePath = `/${parentPath}/${ent.name}`;
-                root.add(filePath);
-            }
+            if (!ent.isFile()) return;
+            const filePath = ent.parentPath.split(path.sep).concat(ent.name).join("/");
+            const fileData = this.fl.file(filePath).data;
+            root.add(filePath, fileData);
         });
-        return root.get(dirPath);
+        return root.followPath(dirPath.replaceAll('\\', '/'));
+    }
+
+    static #loadPages() {
+        const pagesPath = path.join("local", "pages");
+        const pages = this.#loadRoot(pagesPath);
+        this.pages = pages.__NAMES.reduce((root, name) => {
+            const { res } = pages[name];
+            root.add(name, res ?? new NodeCollection());
+            return root;
+        }, new NodeCollection());
+    }
+
+    static #loadIcons() {
+        const iconsPath = path.join("local", "icons");
+        const { named, random } = this.#loadRoot(iconsPath);
+        this.icons = {
+            named: named.__NAMES.reduce((buffer, name) => {
+                buffer[name] = named[name].toString("utf-8");
+                return buffer;
+            }, {}),
+            random: random.__NAMES.map(name => {
+                return random[name].toString("utf-8");
+            })
+        }
     }
     
     static #loadMap(map) {
@@ -92,48 +117,41 @@ export default class DataStorage {
 
     static load(loader) {
         this.fl = loader;
-
         this.#loadSave();
-        const dialoguesPath = path.join("local", "data", "dialogues.json");
-        this.dialogues = this.fl.json(dialoguesPath);
-        
+        this.#loadDialogues();
+        this.#loadPages();
+        this.#loadIcons();
         this.#loadMap([
-            "pages",
             "chars",
-            "icons",
             "music"
         ]);
     }
     
     static gather(pageTitle) {
-        const pageHTML = this.fl.html(pageTitle);
-        if (pageHTML.code !== 200) return;
-        
+        const pageContent = this.fl.html(pageTitle);
+        if (pageContent.code !== 200) {
+            const errorTime = new Date(Date.now()).toLocaleTimeString("ru-RU");
+            console.error(`$ [${errorTime}] <500> STORAGE GATHER ERROR: PAGE "${pageTitle}" NOT FOUND`);
+            return;
+        }
         const meta = new NodeCollection();
 
         ["save", "icons", "music"].forEach(key => {
-            meta[key] = this[key];
+            meta.add(key, this[key]);
         });
-
         meta.merge(this.pages[pageTitle]);
 
-        const charNames = pageHTML.data.match(/(?<=id=").+?(?="\s+class="character")/g)
-        
+        const replicas = this.dialogues[this.save.stage][pageTitle];
+        const charExpr = /(?<=id=").+?(?=" class="character")/g;
+        const charNames = pageContent.data.matchAll(charExpr);
         if (charNames.length) {
             const chars = charNames.reduce((folder, name) => {
                 folder[name] = this.chars[name];
                 return folder;
             }, {});
-
-            const replicas = this.dialogues[this.save.stage][pageTitle];
             Object.assign(meta, { chars, replicas });
         }
-        return Object.assign(meta, {
-            save: this.save,
-            chars: charNames.reduce((chars, name) => {
-                chars[name] = this.chars[name];
-                return chars;
-            }, {})
-        })
+
+        return meta;
     }
 }

@@ -15,22 +15,23 @@ class PageLoader {
     }
     
     static #loadIcons() {
-        const { icons } = window.data;
-        console.log(icons)
-        icons.named.__NAMES.forEach(name => {
-            const tree = new DOMParser().parseFromString(icons.named[name], "image/svg+xml");
-            icons.named[name] = tree.querySelector(":root");
-        })
-        icons.random.forEach((icon, i) => {
+        const { named, random } = window.data.icons;
+        for (const name in named) {
             const tree = new DOMParser().parseFromString(icon, "image/svg+xml");
-            icons.random[i] = tree.querySelector(":root");
+            named[name] = tree.querySelector(":root");
+        }
+        random.forEach((name, i) => {
+            const tree = new DOMParser().parseFromString(icon, "image/svg+xml");
+            random[i] = tree.querySelector(":root");
         });
+        window.data.icons.random = buffer;
     }
 
-    static #loadRes(dir, func) {
+    static async #loadRes(dir, func) {
         for (const name in dir) {
             if (dir[name] instanceof String) {
-                func(dir[name], dir, name);
+                const data = await fetch(`${location.origin}${dir[name]}`);
+                func(data, dir, name);
             } else if (dir[name] && typeof dir[name] === "object") {
                 this.#loadRes(dir[name], func);
             }
@@ -39,23 +40,22 @@ class PageLoader {
     
     static async load() {
         if (window.data) return;
-
         
         const res = await fetch(`${location.origin}/post/data`, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
             body: document.title
         });
-
         const rawData = await res.text();
-        console.log(rawData)
         window.data = JSON.parse(rawData);
-        // window.data = this.#parseData(rawData);
         
-        this.#loadIcons();
-        this.#loadRes(window.data.imgs, href => {
-            new Image().src = href;
-        });
+        this.#loadIcons()
+        
+        await Promise.all([
+            this.#loadRes(window.data.imgs, href => {
+                new Image().src = href;
+            })
+        ])
         this.#loadRes(window.data.sounds, (href, dir, name) => {
             fetch(`${location.origin}${href}`)
             .then(res => res.blob())

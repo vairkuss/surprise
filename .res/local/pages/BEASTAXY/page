@@ -42,7 +42,7 @@
             id="frame"
             alt="animated ending"
             draggable="false"
-            src="local/data/defs.svg">
+            src="/client/framework/defs.svg">
     </div>
     <div id="btn-sets">
         <div id="gameover" class="hidden hbox">
