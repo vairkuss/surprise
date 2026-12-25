@@ -8,3 +8,5 @@ node_modules/
 wipki/
 save.json
 playlists.json
+music.csv
+csvtojson.js

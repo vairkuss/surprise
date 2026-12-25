@@ -43,6 +43,12 @@ class NodeCollection {
             }
         });
     }
+
+    assign(obj) {
+        for (const name in obj) {
+            this.add(name, obj[name]);
+        }
+    }
 }
 
 
@@ -72,14 +78,14 @@ export default class DataStorage {
         this.dialogues = this.fl.json(dialoguesPath);
     }
     
-    static #loadRoot(dirPath) {
+    static #loadRoot(dirPath, func) {
         const ents = this.fl.folder(dirPath, { recursive: true, withFileTypes: true });
         const root = new NodeCollection();
         ents.forEach(ent => {
             if (!ent.isFile()) return;
-            const filePath = ent.parentPath.split(path.sep).concat(ent.name).join("/");
-            const fileData = this.fl.file(filePath).data;
-            root.add(filePath, fileData);
+            const filePathNames = ent.parentPath.split(path.sep).concat(ent.name);
+            const fileData = func?.(filePathNames.join(path.sep)) || filePathNames;
+            root.add(filePathNames.join("/"), fileData);
         });
         return root.followPath(dirPath.replaceAll('\\', '/'));
     }
@@ -108,11 +114,17 @@ export default class DataStorage {
         }
     }
     
-    static #loadMap(map) {
-        map.forEach(name => {
-            const namePath = path.join("local", name);
-            this[name] = this.#loadRoot(namePath);
-        });
+    static #loadChars() {
+        const charsPath = path.join("local", "chars");
+        this.chars = this.#loadRoot(charsPath);
+    }
+    
+    static #loadMusic() {
+        const namePath = path.join("local", "data", "collection.csv");
+        const csv = this.fl.txt(namePath);
+        for (let i = 1; i < csv.length; i++) {
+            
+        }
     }
 
     static load(loader) {
@@ -121,9 +133,8 @@ export default class DataStorage {
         this.#loadDialogues();
         this.#loadPages();
         this.#loadIcons();
-        this.#loadMap([
-            "chars",
-            "music"
+        this.#loadChars([
+            "chars"
         ]);
     }
     
@@ -141,17 +152,11 @@ export default class DataStorage {
         });
         meta.merge(this.pages[pageTitle]);
 
-        const replicas = this.dialogues[this.save.stage][pageTitle];
-        const charExpr = /(?<=id=").+?(?=" class="character")/g;
-        const charNames = pageContent.data.matchAll(charExpr);
-        if (charNames.length) {
-            const chars = charNames.reduce((folder, name) => {
-                folder[name] = this.chars[name];
-                return folder;
-            }, {});
-            Object.assign(meta, { chars, replicas });
+        const dialogues = this.dialogues[this.save.stage][pageTitle];
+        if (dialogues) {
+            const chars = dialogues.chars.map(name => this.#loadChars[name]);
+            meta.assign({ dialogues, chars });
         }
-
         return meta;
     }
 }

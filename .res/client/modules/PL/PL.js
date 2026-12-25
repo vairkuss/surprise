@@ -41,7 +41,7 @@ class PageLoader {
     static async load() {
         if (window.data) return;
         
-        const res = await fetch(`${location.origin}/post/data`, {
+        const res = await fetch(`${location.origin}/post/meta`, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
             body: document.title

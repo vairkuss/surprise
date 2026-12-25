@@ -1,4 +1,5 @@
 import http from "http";
+import path from "path";
 
 import DataStorage from "./storage.mjs";
 import FileLoader from "./loader.mjs";
@@ -18,8 +19,12 @@ const SERVER = http.createServer(async (req, res) => {
     const rr = new RequestResponder(req, res);
     const notFound = function() {
         const file = fl.response(404);
-        rr.sendFile(file);
+        rr.sendData(file);
     }
+    const sendPage = title => {
+        const page = fl.html(title);
+        rr.sendData(page);
+    };
     let body = '';
     
     switch(req.url) {
@@ -29,27 +34,33 @@ const SERVER = http.createServer(async (req, res) => {
             
         case "/":
         case "/25285":
-            rr.sendFile(fl.html("INFILAXY"));
+            sendPage("INFILAXY");
         break;
         
         case "/presentation":
-            rr.sendFile(fl.html("WHOAMIXY"));
+            sendPage("WHOAMIXY");
         break;
         
         case "/collection":
-            rr.sendFile(fl.html("SHELFAXY"));
+            sendPage("SHELFAXY");
         break;
         
         case "/proposition":
-            rr.sendFile(fl.html("BEASTAXY"));
+            sendPage("BEASTAXY");
         break;
         
         case "/4eRn1j_kW@dr4T":
-            rr.sendFile(fl.html("BL4CKSQR"));
+            sendPage("BL4CKSQR");
         break;
             
         case "/preview":
-            rr.sendFile(fl.html("preview"));
+            sendPage("preview");
+        break;
+            
+        case "/test":
+            const testPath = path.join("local", "pages", "test", "test.html");
+            const testHTML = fl.txt(testPath);
+            rr.sendData({ data: testHTML, ext: "html", code: 200 });
         break;
         
         
@@ -57,13 +68,12 @@ const SERVER = http.createServer(async (req, res) => {
             rr.sendObj(DataStorage.beast);
         break;
             
-        case "/post/data":
+        case "/post/meta":
             if (req.method !== "POST") return notFound();
             req.on("data", data => body += data);
             req.on("end", () => {
-                const page = body;
-                const data = DataStorage.gather(page);
-                rr.sendObj(data);
+                const meta = DataStorage.gather(body);
+                rr.streamObj(meta);
             });
         break;
         
@@ -79,7 +89,7 @@ const SERVER = http.createServer(async (req, res) => {
         
         case "/shutdown":
             const closingTime = new Date(Date.now()).toLocaleTimeString("ru-RU");
-            rr.sendFile(fl.response(503));
+            rr.sendData(fl.response(503));
             setTimeout(() => {
                 console.info(`\n$ [${closingTime}] Server shutdown`); 
                 process.exit();
@@ -88,7 +98,7 @@ const SERVER = http.createServer(async (req, res) => {
             
         default:
             const href = req.url.slice(1);
-            rr.sendFile(fl.file(href));
+            rr.sendData(fl.file(href));
         break;
     }
 });

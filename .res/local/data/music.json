@@ -1,0 +1,652 @@
+{
+    "songs": [
+        {
+            "filepath": "",
+            "trackname": "No Name",
+            "comment": "first track, about deci"
+        },
+        {
+            "filepath": "niddy.txt",
+            "trackname": "Niddy",
+            "comment": "Last Day of the Earth v1"
+        },
+        {
+            "filepath": "m512.mp3",
+            "trackname": "512",
+            "comment": ""
+        },
+        {
+            "filepath": "m256.mp3",
+            "trackname": "256",
+            "comment": "окрестности завода"
+        },
+        {
+            "filepath": "m128.mp3",
+            "trackname": "128",
+            "comment": ""
+        },
+        {
+            "filepath": "m64.mp3",
+            "trackname": "64",
+            "comment": "полицейская станция"
+        },
+        {
+            "filepath": "m32.mp3",
+            "trackname": "32",
+            "comment": ""
+        },
+        {
+            "filepath": "m16.mp3",
+            "trackname": "16",
+            "comment": ""
+        },
+        {
+            "filepath": "mainmenu.mp3",
+            "trackname": "Main Menu",
+            "comment": ""
+        },
+        {
+            "filepath": "m4.mp3",
+            "trackname": "4",
+            "comment": ""
+        },
+        {
+            "filepath": "m2.mp3",
+            "trackname": "2",
+            "comment": ""
+        },
+        {
+            "filepath": "m0.mp3",
+            "trackname": "0",
+            "comment": "mainmenu but faster"
+        },
+        {
+            "filepath": "m1024.mp3",
+            "trackname": "1024",
+            "comment": "rain"
+        },
+        {
+            "filepath": "m2048.mp3",
+            "trackname": "2048",
+            "comment": ""
+        },
+        {
+            "filepath": "m4096.mp3",
+            "trackname": "4096",
+            "comment": ""
+        },
+        {
+            "filepath": "m8192.mp3",
+            "trackname": "8192",
+            "comment": "64 на максималках"
+        },
+        {
+            "filepath": "m16384.mp3",
+            "trackname": "16384",
+            "comment": ""
+        },
+        {
+            "filepath": "m32768.mp3",
+            "trackname": "32768",
+            "comment": "music box"
+        },
+        {
+            "filepath": "m65568.mp3",
+            "trackname": "65568",
+            "comment": ""
+        },
+        {
+            "filepath": "m131136.mp3",
+            "trackname": "131136",
+            "comment": ""
+        },
+        {
+            "filepath": "m262272.mp3",
+            "trackname": "262272",
+            "comment": ""
+        },
+        {
+            "filepath": "m524544.mp3",
+            "trackname": "524544",
+            "comment": "ultrakill v2 duel theme"
+        },
+        {
+            "filepath": "m1_049_088.mp3",
+            "trackname": "1 049 088",
+            "comment": ""
+        },
+        {
+            "filepath": "m1_049_088M.mp3",
+            "trackname": "1 049 088 Metal",
+            "comment": ""
+        },
+        {
+            "filepath": "m4_196_352.mp3",
+            "trackname": "4 196 352",
+            "comment": ""
+        },
+        {
+            "filepath": "m16_785_408.mp3",
+            "trackname": "16 785 408",
+            "comment": ""
+        },
+        {
+            "filepath": "m33_570_816.mp3",
+            "trackname": "33 570 816",
+            "comment": ""
+        },
+        {
+            "filepath": "m67_141_632.mp3",
+            "trackname": "67 141 632",
+            "comment": ""
+        },
+        {
+            "filepath": "m134_283_264.mp3",
+            "trackname": "134 283 264",
+            "comment": "полёт в космосе"
+        },
+        {
+            "filepath": "m268_566_528.mp3",
+            "trackname": "268 566 528",
+            "comment": ""
+        },
+        {
+            "filepath": "m537_133_056.mp3",
+            "trackname": "537 133 056",
+            "comment": "частная территория"
+        },
+        {
+            "filepath": "m4_297_064_448.mp3",
+            "trackname": "4 297 064 448",
+            "comment": "доки лнс"
+        },
+        {
+            "filepath": "m8_594_128_896.mp3",
+            "trackname": "8 594 128 896",
+            "comment": ""
+        },
+        {
+            "filepath": "m17_188_257_792.mp3",
+            "trackname": "17 188 257 792",
+            "comment": ""
+        },
+        {
+            "filepath": "m34_376_515_584.mp3",
+            "trackname": "34 376 515 584",
+            "comment": "клуб лнс"
+        },
+        {
+            "filepath": "m68_753_031_168.mp3",
+            "trackname": "68 753 031 168",
+            "comment": ""
+        },
+        {
+            "filepath": "m137_506_062_336.mp3",
+            "trackname": "137 506 062 336",
+            "comment": "metal pipe"
+        },
+        {
+            "filepath": "m275_012_124_672.mp3",
+            "trackname": "275 012 124 672",
+            "comment": ""
+        },
+        {
+            "filepath": "m550_024_249_344.mp3",
+            "trackname": "550 024 249 344",
+            "comment": ""
+        },
+        {
+            "filepath": "m1_100_048_498_688.mp3",
+            "trackname": "1 100 048 498 688",
+            "comment": ""
+        },
+        {
+            "filepath": "m2_200_096_997_376.mp3",
+            "trackname": "2 200 096 997 376",
+            "comment": "mafia boss battle lns"
+        },
+        {
+            "filepath": "m4_400_193_994_752.mp3",
+            "trackname": "4 400 193 994 752",
+            "comment": "завод пнк"
+        },
+        {
+            "filepath": "m8_796_093_022_208.mp3",
+            "trackname": "8 796 093 022 208",
+            "comment": ""
+        },
+        {
+            "filepath": "m17_592_186_044_416.mp3",
+            "trackname": "17 592 186 044 416",
+            "comment": "битва в клубе/дочь дона"
+        },
+        {
+            "filepath": "m35_184_372_088_832.mp3",
+            "trackname": "35 184 372 088 832",
+            "comment": "meatgrinder"
+        },
+        {
+            "filepath": "m70_368_744_177_664.mp3",
+            "trackname": "70 368 744 177 664",
+            "comment": "breakcore"
+        },
+        {
+            "filepath": "m140_737_488_355_328.mp3",
+            "trackname": "140 737 488 355 328",
+            "comment": "финальные титры"
+        },
+        {
+            "filepath": "m281_474_976_710_656.mp3",
+            "trackname": "281 474 976 710 656",
+            "comment": "то самое тиканье"
+        },
+        {
+            "filepath": "m562_949_953_421_312.mp3",
+            "trackname": "562 949 953 421 312",
+            "comment": "цветочки танцуют"
+        },
+        {
+            "filepath": "m1_125_899_906_842_624.mp3",
+            "trackname": "1 125 899 906 842 624",
+            "comment": "третий уровень"
+        },
+        {
+            "filepath": "m2_251_799_813_685_248.mp3",
+            "trackname": "2 251 799 813 685 248",
+            "comment": ""
+        },
+        {
+            "filepath": "m4_503_599_627_370_496.mp3",
+            "trackname": "4 503 599 627 370 496",
+            "comment": ""
+        },
+        {
+            "filepath": "m9_007_199_254_740_992.mp3",
+            "trackname": "9 007 199 254 740 992",
+            "comment": ""
+        },
+        {
+            "filepath": "m36_028_797_018_963_968.mp3",
+            "trackname": "36 028 797 018 963 968",
+            "comment": ""
+        },
+        {
+            "filepath": "m72_057_594_037_927_936.mp3",
+            "trackname": "72 057 594 037 927 936",
+            "comment": ""
+        },
+        {
+            "filepath": "m144_115_188_075_855_872.mp3",
+            "trackname": "144 115 188 075 855 872",
+            "comment": "бег по ступенькам"
+        },
+        {
+            "filepath": "m288_230_376_151_711_740.mp3",
+            "trackname": "288 230 376 151 711 740",
+            "comment": "открытие зельда"
+        },
+        {
+            "filepath": "m576_460_752_303_423_500.mp3",
+            "trackname": "576 460 752 303 423 500",
+            "comment": "meowsynth"
+        },
+        {
+            "filepath": "m1_152_921_504_606_850_000.mp3",
+            "trackname": "1 152 921 504 606 850 000",
+            "comment": "завывания"
+        },
+        {
+            "filepath": "m2_305_843_009_213_693_952.mp3",
+            "trackname": "2 305 843 009 213 693 952",
+            "comment": "первая песня про вирко с сэмом"
+        },
+        {
+            "filepath": "m4_611_686_018_427_390_000.mp3",
+            "trackname": "Two Sided Love",
+            "comment": ""
+        },
+        {
+            "filepath": "m9_223_372_036_854_780_000.mp3",
+            "trackname": "9 223 372 036 854 780 000",
+            "comment": "зимний цирк"
+        },
+        {
+            "filepath": "m18_446_744_073_709_600_000.mp3",
+            "trackname": "18 446 744 073 709 600 000",
+            "comment": ""
+        },
+        {
+            "filepath": "m36_893_488_147_419_200_000.mp3",
+            "trackname": "36 893 488 147 419 200 000",
+            "comment": "битва с доном"
+        },
+        {
+            "filepath": "m73_786_976_294_838_400_000.mp3",
+            "trackname": "73 786 976 294 838 400 000",
+            "comment": ""
+        },
+        {
+            "filepath": "m147_573_952_589_676_800_000.mp3",
+            "trackname": "147 573 952 589 676 800 000",
+            "comment": "в прошлом моя самая любимая"
+        },
+        {
+            "filepath": "m295_147_905_179_352_825_856.mp3",
+            "trackname": "295 147 905 179 352 825 856",
+            "comment": ""
+        },
+        {
+            "filepath": "m590_295_810_358_705_651_712.mp3",
+            "trackname": "590 295 810 358 705 651 712",
+            "comment": "вирко на обложке"
+        },
+        {
+            "filepath": "m1_180_591_620_717_411_303_424.mp3",
+            "trackname": "1 180 591 620 717 411 303 424",
+            "comment": "тиканье в начале"
+        },
+        {
+            "filepath": "m2_361_183_241_434_822_606_848.mp3",
+            "trackname": "2 361 183 241 434 822 606 848",
+            "comment": "я бежал под неё с горки когда в поле кричать ездил"
+        },
+        {
+            "filepath": "m4_722_366_482_869_645_213_696.mp3",
+            "trackname": "4 722 366 482 869 645 213 696",
+            "comment": "ост фурбокса"
+        },
+        {
+            "filepath": "somethingOnAPiano.mp3",
+            "trackname": "something on a Piano",
+            "comment": "короткая вставка"
+        },
+        {
+            "filepath": "badDream.ogg",
+            "trackname": "Bad Dream",
+            "comment": ""
+        },
+        {
+            "filepath": "BeyondTheUniverse.mp3",
+            "trackname": "Beyond the Universe",
+            "comment": "Danimal Cannon?"
+        },
+        {
+            "filepath": "Bustle.mp3",
+            "trackname": "Bustle",
+            "comment": ""
+        },
+        {
+            "filepath": "centner.mp3",
+            "trackname": "Centner",
+            "comment": ""
+        },
+        {
+            "filepath": "deci.mp3",
+            "trackname": "Deci",
+            "comment": "рыбалка в ультракилле"
+        },
+        {
+            "filepath": "DoNBass.mp3",
+            "trackname": "DoNBass",
+            "comment": ""
+        },
+        {
+            "filepath": "doun8d.mp3",
+            "trackname": "doun8d",
+            "comment": ""
+        },
+        {
+            "filepath": "DualBoot.mp3",
+            "trackname": "Dual Boot",
+            "comment": ""
+        },
+        {
+            "filepath": "GapkBaibRemix.mp3",
+            "trackname": "Gapk Baib Remix",
+            "comment": ""
+        },
+        {
+            "filepath": "gavnyashkaWip.mp3",
+            "trackname": "gavnyashka wip",
+            "comment": "zelda?"
+        },
+        {
+            "filepath": "hero180.mp3",
+            "trackname": "hero180",
+            "comment": "lvl 1"
+        },
+        {
+            "filepath": "hero300.mp3",
+            "trackname": "hero300",
+            "comment": "lvl 2"
+        },
+        {
+            "filepath": "hzzzz.mp3",
+            "trackname": "hzzzz",
+            "comment": ""
+        },
+        {
+            "filepath": "imhome.mp3",
+            "trackname": "I'm home, but do I even need it?",
+            "comment": ""
+        },
+        {
+            "filepath": "JJJ000.mp3",
+            "trackname": "JJJ000",
+            "comment": ""
+        },
+        {
+            "filepath": "LastDayOfTheEarth2.mp3",
+            "trackname": "Last Day of the Earth v2",
+            "comment": "биткреш"
+        },
+        {
+            "filepath": "LastDayOfTheEarth3M.mp3",
+            "trackname": "Last Day of the Earth v3 (metal)",
+            "comment": ""
+        },
+        {
+            "filepath": "LastDayOfTheEarth4.mp3",
+            "trackname": "Last Day of the Earth v4",
+            "comment": "орган"
+        },
+        {
+            "filepath": "LastDayOfTheEarth5.mp3",
+            "trackname": "Last Day of the Earth v5",
+            "comment": "электро"
+        },
+        {
+            "filepath": "LastDayOfTheEarth6.mp3",
+            "trackname": "Last Day of the Earth (final)",
+            "comment": ""
+        },
+        {
+            "filepath": "loneliness.mp3",
+            "trackname": "Loneliness",
+            "comment": ""
+        },
+        {
+            "filepath": "LookingForAHome.mp3",
+            "trackname": "Looking for a Home",
+            "comment": ""
+        },
+        {
+            "filepath": "LoudSilence.mp3",
+            "trackname": "Loud Silence",
+            "comment": "биткреш"
+        },
+        {
+            "filepath": "NoisyWind.mp3",
+            "trackname": "Noisy Wind",
+            "comment": ""
+        },
+        {
+            "filepath": "pipiska.mp3",
+            "trackname": "pipiska",
+            "comment": ""
+        },
+        {
+            "filepath": "same.mp3",
+            "trackname": "Same",
+            "comment": ""
+        },
+        {
+            "filepath": "someScrap.mp3",
+            "trackname": "Some Scrap",
+            "comment": ""
+        },
+        {
+            "filepath": "step.mp3",
+            "trackname": "Step",
+            "comment": "phonk"
+        },
+        {
+            "filepath": "sudomkfs.mp3",
+            "trackname": "sudo mkfs.ext4 /dev/sda",
+            "comment": "cyberpunk"
+        },
+        {
+            "filepath": "test5.mp3",
+            "trackname": "test5",
+            "comment": ""
+        },
+        {
+            "filepath": "m825.mp3",
+            "trackname": "825",
+            "comment": ""
+        },
+        {
+            "filepath": "pianofragment.mp3",
+            "trackname": "Piano Fragment",
+            "comment": ""
+        },
+        {
+            "filepath": "popka0.mp3",
+            "trackname": "popka0",
+            "comment": ""
+        },
+        {
+            "filepath": "tooLazyToFinish.mp3",
+            "trackname": "лень доделывать",
+            "comment": "swing"
+        },
+        {
+            "filepath": "untitled.mp3",
+            "trackname": "Untitled",
+            "comment": ""
+        },
+        {
+            "filepath": "waiting.mp3",
+            "trackname": "Waiting",
+            "comment": ""
+        },
+        {
+            "filepath": "ALittleColorfulTown.mp3",
+            "trackname": "a Little Colorful Town",
+            "comment": ""
+        },
+        {
+            "filepath": "AFitOfTears.mp3",
+            "trackname": "a Fit of Tears",
+            "comment": ""
+        },
+        {
+            "filepath": "IceSculptures.mp3",
+            "trackname": "Ice Sculptures",
+            "comment": "rip Step..."
+        },
+        {
+            "filepath": "m011.9.mp3",
+            "trackname": "011.9",
+            "comment": ""
+        },
+        {
+            "filepath": "yyy.mp3",
+            "trackname": "yyy",
+            "comment": ""
+        },
+        {
+            "filepath": "tqr.mp3",
+            "trackname": "trq",
+            "comment": ""
+        },
+        {
+            "filepath": "m220.mp3",
+            "trackname": "220",
+            "comment": ""
+        },
+        {
+            "filepath": "m123qwe.mp3",
+            "trackname": "123qwe",
+            "comment": ""
+        },
+        {
+            "filepath": "m911.mp3",
+            "trackname": "911",
+            "comment": ""
+        },
+        {
+            "filepath": "oblomanieshtani.mp3",
+            "trackname": "Oblomanie Shtani",
+            "comment": ""
+        },
+        {
+            "filepath": "p.mp3",
+            "trackname": "p",
+            "comment": ""
+        },
+        {
+            "filepath": "paralysis.mp3",
+            "trackname": "Paralysis",
+            "comment": ""
+        },
+        {
+            "filepath": "PeterGriffin.ogg",
+            "trackname": "PeterGriffin",
+            "comment": ""
+        },
+        {
+            "filepath": "m703400.mp3",
+            "trackname": "&#x1D212;&#x1F702;&#x10160;&#x423;&#x1F702;&#x1F702;",
+            "comment": ""
+        },
+        {
+            "filepath": "",
+            "trackname": "1 Hour Long Track",
+            "comment": ""
+        },
+        {
+            "filepath": "",
+            "trackname": "After LDotE",
+            "comment": ""
+        },
+        {
+            "filepath": "cozyhome.ogg",
+            "trackname": "Cozy Home",
+            "comment": ""
+        }
+    ],
+
+    "tags": {
+        "personal": [ 0, 59, 60, 67, 106, 109, 110, 111, 114, 118, 121, 122, 124 ],
+        "LDotE": [ 1, 85, 87, 88, 89, 90, 91, 123 ],
+        "calm": [ 2, 5, 12, 15, 17, 26, 31, 38, 46, 70, 74, 75, 76, 81, 85, 93, 96, 98, 107, 108, 113, 116, 118 ],
+        "tense": [ 3, 10, 11, 16, 25, 28, 29, 30, 32, 41, 45, 47, 51, 53, 56, 62, 63, 64, 68, 72, 73, 84, 86, 92, 94, 97, 101, 102, 103, 104, 116, 119, 120 ],
+        "happy": [ 4, 6, 26, 34, 37, 38, 42, 48, 50, 52, 57, 61, 71, 78, 105 ],
+        "epic": [ 7, 9, 14, 19, 24, 33, 35, 39, 40, 42, 47, 52, 54, 55, 56, 58, 62, 65, 74, 79, 83, 86, 92, 95, 98, 99, 100, 108, 109, 114, 115, 117, 118, 121 ],
+        "misterious": [ 8, 51, 53, 93, 97, 101, 102, 111 ],
+        "short": [ 8, 11, 71, 72, 84, 113 ],
+        "anxious": [ 13, 18, 27, 44, 53, 111 ],
+        "rofl": [ 19, 36, 78, 80 ],
+        "battle": [ 20, 21, 37, 39, 40, 43, 44, 45, 49, 50, 54, 55, 56, 63, 73, 77, 100, 119 ],
+        "untitled": [ 20, 22, 23, 106, 112 ],
+        "metal": [ 23, 24, 52, 68, 79, 88, 95, 106 ],
+        "lns": [ 30, 31, 34, 40, 41, 43, 63 ],
+        "fast": [ 42, 64, 69, 74, 77, 78, 83, 94 ],
+        "sad": [ 46, 54, 58, 75, 79, 85, 86, 103, 108, 109, 110, 114, 116, 117, 121 ],
+        "herofnf": [ 49, 50, 67, 82, 83 ],
+        "voice": [ 59, 80, 121 ],
+        "loud": [ 64, 66, 67, 69, 99, 100, 113, 117, 120 ],
+        "meowsynth": [ 76, 77 ]
+    }
+}
