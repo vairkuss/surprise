@@ -41,8 +41,7 @@
         <img
             id="frame"
             alt="animated ending"
-            draggable="false"
-            src="/client/framework/defs.svg">
+            draggable="false">
     </div>
     <div id="btn-sets">
         <div id="gameover" class="hidden hbox">

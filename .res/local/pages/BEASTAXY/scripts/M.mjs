@@ -1,6 +1,3 @@
-/* Menu */
-
-
 export default class Menu {
     
     static menu = document.getElementById("menu");

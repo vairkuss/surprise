@@ -62,7 +62,8 @@ class PageLoader {
             .then(data => dir[name] = data);
         });
 
-        window.pending?.forEach(module => module.init());
+        const promises = window.pending?.map(module => module.init());
+        await Promise.all(promises);
         PageBuilder.init();
         PageController.init();
     }

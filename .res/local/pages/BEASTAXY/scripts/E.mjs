@@ -1,10 +1,8 @@
-/* Enemies */
-
-import T from "./T.mjs";
-import { Tile } from "./DF.mjs";
+import TileObj from "./T.mjs";
+import { Tile } from "./CF.mjs";
 
 
-class E extends T { // Enemy
+class Enemy extends TileObj {
     
     constructor(cords, tact) {
         super(cords);
@@ -25,7 +23,7 @@ class E extends T { // Enemy
 }
 
 
-class SE extends E { // Streamlined Enemy
+class StreamlinedEnemy extends Enemy {
     
     constructor(cords, tact, pattern) {
         super(cords, tact);
@@ -43,7 +41,7 @@ class SE extends E { // Streamlined Enemy
 }
 
 
-export class Pawn extends SE{
+export class Pawn extends StreamlinedEnemy{
     
     constructor(cords, pattern) {
         pattern = Object.assign({x: 0, y: 0}, pattern);
@@ -54,17 +52,17 @@ export class Pawn extends SE{
 }
 
 
-export class Bishop extends SE {
+export class Bishop extends StreamlinedEnemy {
 
     constructor(cords, pattern) {
-        return new SE(cords, 1/4, pattern);
+        return new StreamlinedEnemy(cords, 1/4, pattern);
     }
     
     draw(meta) { super.draw(meta, "#308") }
 }
 
 
-export default class ES { // Enemy Spawner
+export default class EnemySpawner {
     
     static enemies = [];
 

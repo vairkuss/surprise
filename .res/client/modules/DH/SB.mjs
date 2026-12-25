@@ -1,7 +1,5 @@
-/* Speech Bubble */
-
 import SpeechWriter from "./SW.mjs"
-import { SVGElement, PathElement } from "../PL/VE.mjs";
+import { SVG, Path } from "../PL/VE.mjs";
 
 
 export default class SpeechBubble {
@@ -180,11 +178,11 @@ class BubbleTail {
     
     constructor(sb) {
         this.sb = sb;
-        this.svg = new SVGElement([], {
+        this.svg = new SVG([], {
             cn: "sb-tail",
             parent: this.sb.body
         }).el;
-        this.path = new PathElement(d, { parent: this.svg });
+        this.path = new Path(d, { parent: this.svg });
     }
     
     update() {

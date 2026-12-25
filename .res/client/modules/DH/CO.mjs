@@ -1,9 +1,7 @@
-/* Character Object */
-
-import SB from "./SB.mjs";
+import SpeechBubble from "./SB.mjs";
 
 
-export default class CO { // Character Object
+export default class CharObj { // Character Object
     
     static chars = [];
     static hide() {
@@ -17,7 +15,7 @@ export default class CO { // Character Object
     }
     
     constructor(el) {
-        CO.chars.push(this);
+        CharObj.chars.push(this);
         this.el = el;
         this.name = el.id;
         this.anchor = el.querySelector(".anchor");
@@ -71,9 +69,9 @@ export default class CO { // Character Object
     say(text, pose, replica) {
         this.pose = pose;
         this.jump();
-        let sb = SB.getByChar(this);
+        let sb = SpeechBubble.getByChar(this);
         if (sb == null) {
-            sb = new SB(this);
+            sb = new SpeechBubble(this);
         } else {
             sb.jump();
         }
@@ -129,4 +127,4 @@ export default class CO { // Character Object
     }
 }
 
-window.hide = () => CO.hide()
+window.hide = () => CharObj.hide()

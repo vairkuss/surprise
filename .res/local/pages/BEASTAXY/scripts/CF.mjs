@@ -1,7 +1,4 @@
-/* Drawing Function */
-
-
-export default class Figure {
+export default class CanvasFigure {
 
     constructor(color, cords, b=0, mode=0, bias=[0, 0]) {
         this.color = color;
@@ -13,7 +10,7 @@ export default class Figure {
 }
 
 
-export class Rect extends Figure {
+export class Rect extends CanvasFigure {
 
     constructor(color, cords, size, radii, b, mode, bias) {
         super(color, cords, b, mode, bias);
@@ -60,7 +57,7 @@ export class Tile extends Square {
     }
 }
 
-export class Side extends Figure {
+export class Side extends CanvasFigure {
     constructor(color, cords, dir, b, mode=-1, bias) {
         super(color, cords, b, mode, bias);
         this.dir = dir;

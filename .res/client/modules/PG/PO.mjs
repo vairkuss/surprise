@@ -1,7 +1,4 @@
-/* Particle Object */
-
-
-export default class PO {
+export default class ParticleObj {
     
     constructor(config) {
         this.started = Date.now();

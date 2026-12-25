@@ -1,5 +1,3 @@
-/* Choice Handler */
-
 import SpeechBubble from "./SB.mjs";
 import ChoiceChip from "./CC.mjs";
 import ChoiceMenu from "./CM.mjs";

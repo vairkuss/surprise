@@ -1,7 +1,4 @@
-/* Tiles */
-
-
-export default class T { // Tile
+export default class TileObj {
     
     constructor(cords) { this.cords = cords }
     get cords() { return [this.x, this.y] }

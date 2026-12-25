@@ -1,6 +1,4 @@
-/* Function Generator */
-
-import BG from "./BG.mjs";
+import BiasGenerator from "./BG.mjs";
 
 
 export default class PolynomialApproximation { 
@@ -41,7 +39,7 @@ export default class PolynomialApproximation {
     }
 
     randFn(x) {
-        const biased = this.points.map(([x, y]) => [x, BG.bias(y)]);
+        const biased = this.points.map(([x, y]) => [x, BiasGenerator.bias(y)]);
         const pa = new PolynomialApproximation(biased);
         return pa.fn(x);
     }

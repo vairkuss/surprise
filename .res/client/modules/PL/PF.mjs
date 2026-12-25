@@ -1,6 +1,4 @@
-/* Page Builder */
-
-import { SVGElement } from "./VE.mjs";
+import { SVG } from "./VE.mjs";
 
 
 export default class PageBuilder {
@@ -15,7 +13,7 @@ export default class PageBuilder {
             const donor = window.data.icons.named[name];
             if (donor != null) {
                 text.remove();
-                new SVGElement([], { parse: donor, parent: icon, fill: "url(#text-grad)" });
+                new SVG([], { parse: donor, parent: icon, fill: "url(#text-grad)" });
             }
         });
     }

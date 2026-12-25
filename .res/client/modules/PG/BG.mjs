@@ -1,7 +1,4 @@
-/* Bias Generator */
-
-
-export default class BG { // Bias Generator
+export default class BiasGenerator {
 
     static bias(x, stDev=0.08) {
         // Z = sqrt(-2 * ln(U1)) * cos(2 * PI * U2)

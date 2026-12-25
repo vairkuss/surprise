@@ -37,7 +37,7 @@ export default class VectorElement {
 }
 
 
-export class UseElement extends VectorElement {
+export class Use extends VectorElement {
 
     constructor(id, options) {
         super("use", options);
@@ -46,7 +46,7 @@ export class UseElement extends VectorElement {
 }
 
 
-export class PathElement extends VectorElement {
+export class Path extends VectorElement {
 
     constructor(d, options) {
         super("path", options);
@@ -57,7 +57,7 @@ export class PathElement extends VectorElement {
 }
 
 
-export class RectElement extends VectorElement {
+export class Rect extends VectorElement {
 
     constructor([w, h], options={}) {
         h = h ?? w;
@@ -73,7 +73,7 @@ export class RectElement extends VectorElement {
 }
 
 
-export class CircleElement extends VectorElement {
+export class Circle extends VectorElement {
 
     constructor(r, options={}) {
         super("circle", options);
@@ -89,7 +89,7 @@ export class CircleElement extends VectorElement {
 }
 
 
-export class SVGElement extends VectorElement {
+export class SVG extends VectorElement {
     
     constructor([w, h], options={}) {
         const { parse } = options;
@@ -109,7 +109,7 @@ export class SVGElement extends VectorElement {
     #genMask(size, { fill }, donor) {
         this.defs = new VectorElement("defs", { parent: this.el });
         this.mask = new VectorElement("mask", { id: `${this.id}-mask`, parent: this.defs.el });
-        this.fill = new RectElement(size, { parent: this.el });
+        this.fill = new Rect(size, { parent: this.el });
         this.fill.setAttribute("mask", `url(#${this.mask.id})`);
         this.fill.setAttribute("fill", fill ?? "currentColor");
         if (!donor) return;
@@ -124,7 +124,7 @@ export class SVGElement extends VectorElement {
             const isElement = child.nodeType === Node.ELEMENT_NODE;
             const isDefs = child instanceof SVGDefsElement;
             if (isElement && !isDefs) {
-                child.append(...SVGElement.maskFromEl(child));
+                child.append(...SVG.maskFromEl(child));
             }
             this.mask.appendChild(child);
         })
@@ -146,7 +146,7 @@ export class SVGElement extends VectorElement {
         if (el instanceof Element) {
             const id = el.getAttribute("id") ?? IdGenerator.add(el, this.mask.id);
             const cn = el.getAttribute("class");
-            const use = new UseElement(`#${id}`, { cn });
+            const use = new Use(`#${id}`, { cn });
             use.setAttribute("style", "filter: opacity(0)");
             use.appendTo(this.el);
         }

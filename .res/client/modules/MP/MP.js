@@ -1,9 +1,7 @@
-/* Music Player */
-
-import PM from "./PM.mjs"
+import PlaylistManager from "./PM.mjs"
 
 
-class MP { // Music Player
+class MusicPlayer {
     
     static init() {
         console.log("MP inited");
@@ -11,7 +9,9 @@ class MP { // Music Player
 }
 
 
-if (window.data == null) {
-    if (window.pending == null) window.pending = [];
-    window.pending.push(MP);
-} else MP.init();
+if (!window.meta) {
+    window.pending ??= [];
+    window.pending.push(MusicPlayer);
+} else {
+    MusicPlayer.init();
+}

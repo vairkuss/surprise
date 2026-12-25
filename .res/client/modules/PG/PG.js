@@ -1,24 +1,13 @@
-/* Particle Generator */
-
-import PO from "./PO.mjs";
-import PF from "./PF.mjs";
+import ParticleObj from "./PO.mjs";
+import ParticleForm from "./PF.mjs";
 
 
-export default class PG { // Particle Generator
+export default class ParticleGenerator {
     
     static canvas = document.querySelector("#particles");
     static ctx = this.canvas.getContext("2d");
     static generators = [];
     static fps = 60;
-
-    // static get w() {
-    //     this.canvas.getAttribute("width");
-    // }
-    
-    // static get h() {
-    //     this.canvas.getAttribute("height");
-    // }
-    // window.viewport?
 
     static pause() {
         if (this.render == null) {
@@ -39,14 +28,14 @@ export default class PG { // Particle Generator
     }
     
     constructor(config) {
-        PG.generators.push(this);
+        ParticleGenerator.generators.push(this);
         this.config = config;
         this.particles = [];
     }
     
     spawn() {
         const defined = this.config.define(this.ctxg);
-        const po = new PO(defined);
+        const po = new ParticleObj(defined);
         this.particles.push(po);
         setTimeout(() => {
             poId = this.particles.findIndex(po);
@@ -71,7 +60,9 @@ export default class PG { // Particle Generator
 }
 
 
-if (window.data == null) {
-    if (window.pending == null) window.pending = [];
-    window.pending.push(PG);
-} else PG.init();
+if (!window.meta) {
+    window.pending ??= [];
+    window.pending.push(ParticleGenerator);
+} else {
+    ParticleGenerator.init();
+}

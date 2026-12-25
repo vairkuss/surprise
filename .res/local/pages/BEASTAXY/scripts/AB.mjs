@@ -1,7 +1,4 @@
-/* Action Button */
-
-
-export default class AB { // Action Button
+export default class ActionButton {
     
     constructor(id, func, animFps, cooldown) {
         this.el = document.getElementById(id);

@@ -1,10 +1,8 @@
-/* Apple */
-
-import T from "./T.mjs";
-import { Circle, Tile } from "./DF.mjs";
+import TileObj from "./T.mjs";
+import { Circle, Tile } from "./CF.mjs";
 
 
-export default class A extends T { // Apple
+export default class Apple extends TileObj {
     
     constructor(cords) {
         super(cords);
@@ -18,8 +16,8 @@ export default class A extends T { // Apple
     draw(meta) {
         if (this.active) {
             super.draw(meta,
-                new Tile(this.color, this.cords, 0, -1),
-                new Tile(this.bColor, this.cords, 0.15, -1)
+                new TileObj(this.color, this.cords, 0, -1),
+                new TileObj(this.bColor, this.cords, 0.15, -1)
             );
         } else {
             super.draw(meta,

@@ -1,5 +1,3 @@
-/* Speech Writer */
-
 import SpeechBubble from "./SB.mjs";
 import CharacterObject from "./CO.mjs";
 

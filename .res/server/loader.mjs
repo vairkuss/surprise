@@ -6,6 +6,15 @@ export default class FileLoader {
     
     constructor(cwd) {
         this.cwd = cwd;
+        this.scripts = this.#scripts();
+    }
+    
+    #scripts() {
+        const scriptsPath = path.join("client", "modules");
+        const script = src => `<script type="module" src="${src}"></script>`;
+        return this.folder(scriptsPath).reduce((scripts, ctl) => {
+            return scripts + script(`client/modules/${ctl}/${ctl}.js`); 
+        }, '');
     }
     
     #styles(title) {
@@ -21,23 +30,9 @@ export default class FileLoader {
         return common + page;
     }
     
-    #scripts() {
-        const scriptsPath = path.join("client", "modules");
-        const script = src => `<script type="module" src="${src}"></script>`;
-        return this.folder(scriptsPath).reduce((scripts, ctl) => {
-            return scripts + script(`client/modules/${ctl}/${ctl}.js`); 
-        }, '');
-    }
-    
-    #defs() {
-        const defsPath = path.join("client", "framework", "defs.svg");
+    #defs(title) {
+        const defsPath = path.join("local", "pages", title, "defs.svg");
         return this.txt(defsPath);
-    }
-    
-    #collection() {
-        const collectionPath = path.join("local", "data", "collection.csv");
-        const collection = this.txt(collectionPath).split('\n');
-        return `<ol id="collection"><li>${collection.join("</li><li>")}</li></ol>`;
     }
 
     checkPath(href) {
@@ -54,9 +49,9 @@ export default class FileLoader {
 
     file(href) {
         const code = this.checkPath(href);
-        if (code) return this.response(code);
-        const data = fs.readFileSync(href)
         const ext = path.extname(href).slice(1);
+        if (code) return this.response(code, ext);
+        const data = fs.readFileSync(href);
         return { data, ext, code: 200 };
     }
     
@@ -74,9 +69,12 @@ export default class FileLoader {
     
     json(href) {
         const data = this.txt(href);
-        return data
-            ? JSON.parse(data)
-            : null;
+        try {
+            return data ? JSON.parse(data) : null;
+        } catch (e) {
+            const errorTime = new Date(Date.now()).toLocaleTimeString("ru-RU");
+            console.error(`$ [${errorTime}] <500> LOADER JSON PARSE ERROR: ${e}`);
+        }
     }
 
     html(title) {
@@ -86,28 +84,30 @@ export default class FileLoader {
         const pagePath = path.join("client", "framework", "page.html");
         const file = this.utf8(pagePath);
         file.data = file.data
+        .split('DOCUMENT').join(title)
         .split('styles go here').join(this.#styles(title))
-        .split('NOSERVER').join(title)
+        .split('defs go here').join(this.#defs(title))
         .split('content goes here').join(content.data)
-        .split('scripts go here').join(this.#scripts())
-        .split('defs go here').join(this.#defs())
-        .split('collection goes here').join(this.#collection());
+        .split('scripts go here').join(this.scripts);
         return file;
     }
     
-    response(code) {
+    response(code, ext) {
         const message = {
             403: "Доступ запрещён",
             404: "Ресурс не найден",
             500: "Ошибка сервера",
             503: "Отключение сервера",
-            default: "Ответ сервера"
+            default: `Ответ сервера: ${code}`
         }
-        const page = this.html("RESPONSE");
-        page.data = page.data
-        .split("CODE").join(code)
-        .split("MESSAGE").join(message[code] ?? message.default);
-        page.code = code;
-        return page;
+        if (ext === "html") {
+            const page = this.html("RESPONSE");
+            page.data = page.data
+            .split("CODE").join(code)
+            .split("MESSAGE").join(message[code] ?? message.default);
+            page.code = code;
+            return page;
+        }
+        return { data: message[code], code, ext }
     }
 }

@@ -1,9 +1,7 @@
-/* Choice Menu */
-
-import VE, { VPE, VRE, VSE, VUE } from "../PL/VE.mjs";
+import Vector, { Path, Rect, SVG, Use } from "../PL/VE.mjs";
 
 
-class DC { // Data Calculator
+class DataCalculator {
     
     static dir(rad) {
         return [Math.cos(rad), -Math.sin(rad)];
@@ -34,7 +32,7 @@ class DC { // Data Calculator
 }
 
 
-class CS { // Choice Wheel Sector
+class ChoiceSector {
 
     constructor(key, value, sizes, i, a) {
         this.label = key;
@@ -80,10 +78,10 @@ class CS { // Choice Wheel Sector
             const part = cut / cutsCount;
             return Math.PI * (this.i + part) / sectors.length;
         });
-        const fieldD = DC.fieldD(cuts, sizes);
-        this.field = new VPE(fieldD, { id: `id${this.i}`, cn: "cho-field" });
-        const dividerD = DC.dividerD(cuts[0], sizes);
-        this.divider = new VPE(dividerD, { cn: "cho-divider" });
+        const fieldD = DataCalculator.fieldD(cuts, sizes);
+        this.field = new Path(fieldD, { id: `id${this.i}`, cn: "cho-field" });
+        const dividerD = DataCalculator.dividerD(cuts[0], sizes);
+        this.divider = new Path(dividerD, { cn: "cho-divider" });
     }
     
     activate() { this.field.classList.add("active") }
@@ -99,7 +97,7 @@ class CS { // Choice Wheel Sector
 }
 
 
-class CW { // Choice Wheel
+class ChoieWheel {
 
     constructor(base, choices) {
         this.#calcSizes(base);
@@ -126,29 +124,29 @@ class CW { // Choice Wheel
         const baseStyle = getComputedStyle(base);
         const w = this.sizes.outR * 2;
         const h = this.sizes.outR + this.sizes.divW / 2;
-        this.body = new VSE([w, h], { id: "cho-wheel", fill: "url(#cho-wheel-grad)" });
+        this.body = new SVG([w, h], { id: "cho-wheel", fill: "url(#cho-wheel-grad)" });
         this.body.el.style.bottom = `calc(${baseStyle.bottom} + var(--cho-size) * 0.4)`;
         this.body.el.style.left = `${root.offsetWidth / 2 - this.sizes.outR}px`;
     }
     
     #genNegMask() {
-        const negMask = new VE("mask", { id: `${this.body.mask.id}-neg`, parent: this.body.defs.el });
+        const negMask = new Vector("mask", { id: `${this.body.mask.id}-neg`, parent: this.body.defs.el });
         const children = [...this.body.mask.children];
         children.forEach(child => {
             const href = child.getAttribute("href");
-            const use = new VUE(href, { parent: negMask.el });
+            const use = new Use(href, { parent: negMask.el });
             use.setAttribute("style", "filter: invert(1)");
         });
     }
     
     #placeInactive() {
-        const rect = new VRE(["100%", "100%"], { parent: this.body });
+        const rect = new Rect(["100%", "100%"], { parent: this.body });
         rect.setAttribute("mask", `url(#${this.body.mask.id}-neg)`);
         rect.setAttribute("fill", "url(#cho-wheel-grad-inactive)");
     }
     
     #genGrad(name='') {
-        const gradient = new VE("radialGradient", { id: `cho-wheel-grad${name}` });
+        const gradient = new Vector("radialGradient", { id: `cho-wheel-grad${name}` });
         gradient.setAttributes(
             ["gradientUnits", "userSpaceOnUse"],
             ["cx", this.sizes.outR],
@@ -156,7 +154,7 @@ class CW { // Choice Wheel
             ["fr", this.sizes.inR],
             ["r", this.sizes.outR]
         );
-        const colors = document.getElementById(`cho-wheel-grad${name}-colors`);
+        const colors = document.getById(`cho-wheel-grad${name}-colors`);
         gradient.cloneChildren(colors);
         gradient.appendTo(this.body.defs.el);
     }
@@ -171,7 +169,7 @@ class CW { // Choice Wheel
     
     #appendSectors(keys, choices) {
         this.sectors = keys.map((key, i, a) => {
-            const cs = new CS(key, choices[key], this.sizes, i, a);
+            const cs = new ChoiceSector(key, choices[key], this.sizes, i, a);
             this.body.addToMask(cs.field.el);
             cs.divider.appendTo(this.body);
             return cs;
@@ -179,19 +177,19 @@ class CW { // Choice Wheel
     }
     
     #appendLastDivider() {
-        const d = DC.dividerD(Math.PI, this.sizes);
-        new VPE(d, { cn: "cho-divider", parent: this.body });
+        const d = DataCalculator.dividerD(Math.PI, this.sizes);
+        new Path(d, { cn: "cho-divider", parent: this.body });
     }
 }
 
 
-export default class CM { // Choice Menu
+export default class ChoiceMenu {
 
     constructor(choices) {
-        this.menu = document.createElement("div");
+        this.menu = document.create("div");
         this.menu.id = "cho-menu";
         this.menu.classList.add("hidden");
-        this.pre = this.menu.appendChild(document.createElement("pre"));
+        this.pre = this.menu.appendChild(document.create("pre"));
         this.pre.id = "cho-text";
         this.text = this.pre.appendChild(new Text());
         this.choices = choices;
@@ -200,9 +198,9 @@ export default class CM { // Choice Menu
     updateMenu() {
         this.text.nodeValue = '';
         this.wheel?.body.remove();
-        const base = this.menu.parentElement;
+        const base = this.menu.parent;
         if (base) {
-            this.wheel = new CW(base, this.choices);
+            this.wheel = new ChoieWheel(base, this.choices);
             this.wheel.body.appendTo(this.menu);
             const wheelStyle = getComputedStyle(this.wheel.body.el);
             const wheelBottom = parseFloat(wheelStyle.bottom);

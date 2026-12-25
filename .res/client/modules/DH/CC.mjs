@@ -1,9 +1,7 @@
-/* Choice Chip */
-
-import { VCE, VSE } from "../PL/VE.mjs";
+import { Circle, SVG } from "../PL/VE.mjs";
 
 
-class CN { // Choice chip chaiN
+class ChipChain {
 
     constructor() {
         this.root = document.createElement("div");
@@ -46,7 +44,7 @@ class CN { // Choice chip chaiN
 }
 
 
-export default class CC { // Choice Chip
+export default class ChoiceChip {
 
     constructor() {
         this.dp = null;
@@ -66,11 +64,11 @@ export default class CC { // Choice Chip
         this.content.appendChild(new Text("..."));
         this.chip.appendChild(this.content);
         
-        this.border = new VSE([14], { id: "chip-border", parent: this.chip });
-        new VCE(6, { x: 7, parent: this.border });
+        this.border = new SVG([14], { id: "chip-border", parent: this.chip });
+        new Circle(6, { x: 7, parent: this.border });
         this.#assignAnim(this.border.el);
         
-        this.chain = new CN();
+        this.chain = new ChipChain();
         this.base.appendChild(this.chain.root);
     }
     
@@ -144,7 +142,7 @@ export default class CC { // Choice Chip
             this.icon = null;
             this.content.appendChild(new Text("..."));
         } else {
-            this.icon = new VSE([], {
+            this.icon = new SVG([], {
                 parse: this.changingTo,
                 parent: this.content
             });

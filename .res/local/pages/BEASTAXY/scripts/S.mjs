@@ -1,10 +1,8 @@
-/* Snake Parts */
-
-import T from "./T.mjs";
-import { Tile } from "./DF.mjs";
+import TileObj from "./T.mjs";
+import { Tile } from "./CF.mjs";
 
 
-export class DP extends T { // Dash Preview
+export class DachPreview extends TileObj {
     
     constructor(cords, danger, active) {
         super(cords);
@@ -21,7 +19,7 @@ export class DP extends T { // Dash Preview
 }
 
 
-export default class S extends T { // Snake
+export default class Snake extends TileObj {
     
     static stepDist = 1;
     static dashDist = 3;
@@ -53,7 +51,7 @@ export default class S extends T { // Snake
     }
     
     next(gridSize, dist) {
-        const step = dist ?? (this.dashing ? S.dashDist : S.stepDist);
+        const step = dist ?? (this.dashing ? Snake.dashDist : Snake.stepDist);
         if (this.dashing) console.log("dash");
         return this.cords.map((v, i) => {
             return (v + this.dir[i] * step + gridSize[i]) % gridSize[i];

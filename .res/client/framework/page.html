@@ -2,12 +2,11 @@
 <html lang="ru">
 
 <head>
-    <title>NOSERVER</title>
-    
-    <meta charset="UTF-8" />
-    
-    <link rel="shortcut icon" href="local/icons/named/rune.svg" type="image/svg+xml" sizes="any" />
-    <link rel="manifest" href="client/framework/manifest.json" />
+    <title>DOCUMENT</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/local/icons/named/rune.svg" type="image/svg+xml" sizes="any">
+    <link rel="manifest" href="/client/framework/manifest.json">
     
     <script type="importmap">
         {
@@ -18,7 +17,7 @@
         }
     </script>
     
-    <link rel="stylesheet" href="client/framework/page.css" />
+    <link rel="stylesheet" href="/client/framework/page.css">
     styles go here
 </head>
 
@@ -28,15 +27,19 @@
 
     <i id="cover"></i>
     <canvas id="particles"></canvas>
+    <svg
+        width="18"
+        height="18"
+        style="width:0px;height:0px"
+        xmlns="http://www.w3.org/2000/svg">
+        <defs id="defs">
+            defs go here
+        </defs>
+    </svg>
 
     <i id="scripts">
         scripts go here
-        <script type="module" src="local/pages/NOSERVER/script.js"></script>
-    </i>
-
-    <i id="cold-storage">
-        defs go here
-        collection goes here
+        <script type="module" src="/local/pages/NOSERVER/script.js"></script>
     </i>
 </body>
 

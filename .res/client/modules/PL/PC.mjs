@@ -1,6 +1,3 @@
-/* Page Controller */
-
-
 export default class PageController {
     
     static #lastClick = 0;

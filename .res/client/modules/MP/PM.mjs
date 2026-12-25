@@ -1,6 +1,3 @@
-/* Playlist Manager */
-
-
-export default class PM { // Playlist Manager
+export default class PlaylistManager {
     
 }

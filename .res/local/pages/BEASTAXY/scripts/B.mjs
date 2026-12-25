@@ -1,15 +1,13 @@
-/* Board */
-
-import M from "./M.mjs";
-import AB from "./AB.mjs";
-import { Side } from "./DF.mjs";
-import ES from "./E.mjs";
-import A from "./A.mjs";
-import S, { DP } from "./S.mjs";
-import T from "./T.mjs";
+import Menu from "./M.mjs";
+import ActionButton from "./AB.mjs";
+import { Side } from "./CF.mjs";
+import EnemySpawner from "./E.mjs";
+import Apple from "./A.mjs";
+import Snake, { DashPreview } from "./S.mjs";
+import TileObj from "./T.mjs";
 
 
-class BT extends T { // Border Tile
+class BorderTile extends TileObj {
     
     draw(meta, gridSize, danger) {
         [
@@ -28,7 +26,7 @@ class BT extends T { // Border Tile
 }
 
 
-export default class B { // Board
+export default class Board {
 
     static paused = true;
     
@@ -84,7 +82,7 @@ export default class B { // Board
     }
     
     static spawnApple(cords) {
-        this.apple = new A(cords ?? this.freeTile);
+        this.apple = new Apple(cords ?? this.freeTile);
     }
     
     static gameStart() {
@@ -103,7 +101,7 @@ export default class B { // Board
         const offset = Math.trunc(this.gridH / 2) * Math.trunc(Math.random() * 2);
         const randHalfY = Math.trunc(Math.random() * (this.gridH / 2 - 2) + 1);
         const randY = offset + randHalfY;
-        this.snake = new S([-1, randY], [1, 0]);
+        this.snake = new Snake([-1, randY], [1, 0]);
         this.enemies = [];
         
         this.staminaAB.disable(5);
@@ -154,7 +152,7 @@ export default class B { // Board
                     danger.push(i);
                 }
             }
-            new BT(cords).draw(meta, this.gridSize, danger);
+            new BorderTile(cords).draw(meta, this.gridSize, danger);
         });
         
         if (this.apple.cords.some((v, i) => v >= this.gridSize[i])) {
@@ -162,8 +160,8 @@ export default class B { // Board
         }
         this.apple.draw(meta);
         this.snake.draw(meta);
-        const dpCords = this.snake.next(this.gridSize, S.dashDist);
-        new DP(dpCords, this.isDeathTile(dpCords), this.staminaAB.interval).draw(meta);
+        const dpCords = this.snake.next(this.gridSize, Snake.dashDist);
+        new DashPreview(dpCords, this.isDeathTile(dpCords), this.staminaAB.interval).draw(meta);
         this.enemies.forEach(enemy => enemy.draw(meta));
         
         this.lastDraw = this.currentDraw ?? this.gameStarted;
@@ -290,14 +288,14 @@ export default class B { // Board
         
         this.stats.classList.add("hidden");
         this.staminaAB.disable(false);
-        M.load("default", "GAME\u00A0OVER", "gameover");
+        Menu.load("default", "GAME\u00A0OVER", "gameover");
     }
     
     static pause() {
         this.paused = !this.paused
         if (this.paused) {
             clearInterval(this.staminaAB.interval)
-            M.load("default", "PAUSE", "pause");
+            Menu.load("default", "PAUSE", "pause");
         } else {
             
             this.staminaAB
@@ -326,7 +324,7 @@ export default class B { // Board
             e.preventDefault();
             this.keyboardInput(e.code);
         });
-        this.staminaAB = new AB("stamina", () => this.dash(), 10, 1.2);
+        this.staminaAB = new ActionButton("stamina", () => this.dash(), 10, 1.2);
 
         window.snakeGrow = count => {
             this.growTimes = count;
