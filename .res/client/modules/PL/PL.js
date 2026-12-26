@@ -15,16 +15,16 @@ class PageLoader {
     }
     
     static #loadIcons() {
-        const { named, random } = window.data.icons;
+        const { named, random } = window.meta.icons;
         for (const name in named) {
-            const tree = new DOMParser().parseFromString(icon, "image/svg+xml");
+            const tree = new DOMParser().parseFromString(named[name], "image/svg+xml");
             named[name] = tree.querySelector(":root");
         }
         random.forEach((name, i) => {
-            const tree = new DOMParser().parseFromString(icon, "image/svg+xml");
+            const tree = new DOMParser().parseFromString(random[name], "image/svg+xml");
             random[i] = tree.querySelector(":root");
         });
-        window.data.icons.random = buffer;
+        window.meta.icons.random = random;
     }
 
     static async #loadRes(dir, func) {
@@ -39,7 +39,7 @@ class PageLoader {
     }
     
     static async load() {
-        if (window.data) return;
+        if (window.meta) return;
         
         const res = await fetch(`${location.origin}/post/meta`, {
             method: "POST",
@@ -47,16 +47,16 @@ class PageLoader {
             body: document.title
         });
         const rawData = await res.text();
-        window.data = JSON.parse(rawData);
+        window.meta = JSON.parse(rawData);
         
         this.#loadIcons()
         
         await Promise.all([
-            this.#loadRes(window.data.imgs, href => {
+            this.#loadRes(window.meta.imgs, href => {
                 new Image().src = href;
             })
         ])
-        this.#loadRes(window.data.sounds, (href, dir, name) => {
+        this.#loadRes(window.meta.sounds, (href, dir, name) => {
             fetch(`${location.origin}${href}`)
             .then(res => res.blob())
             .then(data => dir[name] = data);

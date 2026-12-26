@@ -10,7 +10,7 @@ export default class PageBuilder {
                 return child.nodeType === Node.TEXT_NODE;
             });
             const name = text?.nodeValue;
-            const donor = window.data.icons.named[name];
+            const donor = window.meta.icons.named[name];
             if (donor != null) {
                 text.remove();
                 new SVG([], { parse: donor, parent: icon, fill: "url(#text-grad)" });

@@ -1,6 +1,6 @@
 /* BEASTAXY */
 
-import Board from "./BEAST/B.mjs"
+import Board from "./scripts/B.mjs"
 
 
 class Proposition {

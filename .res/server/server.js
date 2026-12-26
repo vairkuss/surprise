@@ -34,6 +34,7 @@ const SERVER = http.createServer(async (req, res) => {
             
         case "/":
         case "/25285":
+            console.log(`\ngovn1\n\n${fl.html("INFILAXY").data}\n\ngovn1\n`)
             sendPage("INFILAXY");
         break;
         

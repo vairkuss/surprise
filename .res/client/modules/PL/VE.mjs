@@ -93,7 +93,6 @@ export class SVG extends VectorElement {
     
     constructor([w, h], options={}) {
         const { parse } = options;
-        console.log(parse)
         w = w ?? parse?.getAttribute("width") ?? h;
         h = h ?? parse?.getAttribute("height") ?? w;
         super("svg", options);

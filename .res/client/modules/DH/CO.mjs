@@ -20,7 +20,7 @@ export default class CharObj { // Character Object
         this.name = el.id;
         this.anchor = el.querySelector(".anchor");
         this.sprite = el.querySelector(".sprite");
-        this.sprites = window.data.sprites[el.id];
+        this.sprites = window.meta.chars[el.id];
         this.idle();
     }
     

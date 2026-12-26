@@ -1,5 +1,3 @@
-import { resolve } from "node:dns";
-
 const MIME_TYPES = {
     default: "application/octet-stream",
     txt: "text/plain; charset=utf-8",
@@ -52,7 +50,7 @@ export default class RequestResponder {
         this.prepare(ext, code);
         try {
             for await (const chunk of stream) {
-                console.log(chunk);
+                // console.log(chunk);
                 if (!this.res.write(chunk)) {
                     await new Promise((res, rej) => {
                         const cleanup = () => {
@@ -87,6 +85,7 @@ export default class RequestResponder {
         }
 
         if (value instanceof Array) {
+            value = value.filter(item => item !== undefined);
             yield '[';
             for (let i = 0; i < value.length; i++) {
                 if (i > 0) yield ",";

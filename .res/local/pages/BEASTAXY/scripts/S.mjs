@@ -2,7 +2,7 @@ import TileObj from "./T.mjs";
 import { Tile } from "./CF.mjs";
 
 
-export class DachPreview extends TileObj {
+export class DashPreview extends TileObj {
     
     constructor(cords, danger, active) {
         super(cords);

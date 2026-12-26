@@ -118,14 +118,6 @@ export default class DataStorage {
         const charsPath = path.join("local", "chars");
         this.chars = this.#loadRoot(charsPath);
     }
-    
-    static #loadMusic() {
-        const namePath = path.join("local", "data", "collection.csv");
-        const csv = this.fl.txt(namePath);
-        for (let i = 1; i < csv.length; i++) {
-            
-        }
-    }
 
     static load(loader) {
         this.fl = loader;
@@ -133,9 +125,7 @@ export default class DataStorage {
         this.#loadDialogues();
         this.#loadPages();
         this.#loadIcons();
-        this.#loadChars([
-            "chars"
-        ]);
+        this.#loadChars();
     }
     
     static gather(pageTitle) {

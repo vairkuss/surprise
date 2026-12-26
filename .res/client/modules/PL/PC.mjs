@@ -7,7 +7,7 @@ export default class PageController {
         fetch(`${location.origin}/post/save`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(window.data.save)
+            body: JSON.stringify(window.meta.save)
         });
     }
     

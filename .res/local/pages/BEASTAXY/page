@@ -9,7 +9,7 @@
             id="stamina"
             alt="stamina action button"
             draggable="false"
-            src="local/pages/BEASTAXY/ui/stamina/0.png">
+            src="local/pages/BEASTAXY/res/ui/stamina/0.png">
     </div>
 </div>
 
