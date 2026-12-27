@@ -119,8 +119,8 @@ class DialogueHandler {
     
     static #loadChars() {
         document.querySelectorAll(".character").forEach(el => {
-            const listen = (eName, func) => {
-                el.addEventListener(eName, () => {
+            const listen = (evt, func) => {
+                el.addEventListener(evt, () => {
                     if (this.silence) func();
                 });
             }

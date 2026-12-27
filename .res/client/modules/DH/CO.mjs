@@ -1,7 +1,7 @@
 import SpeechBubble from "./SB.mjs";
 
 
-export default class CharObj { // Character Object
+export default class CharObj {
     
     static chars = [];
     static hide() {
@@ -69,7 +69,8 @@ export default class CharObj { // Character Object
     say(text, pose, replica) {
         this.pose = pose;
         this.jump();
-        let sb = SpeechBubble.getByChar(this);
+        
+        const sw = new SpeechWriter(this)
         if (sb == null) {
             sb = new SpeechBubble(this);
         } else {

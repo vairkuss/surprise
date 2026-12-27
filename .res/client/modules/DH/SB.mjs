@@ -1,18 +1,10 @@
-import SpeechWriter from "./SW.mjs"
 import { SVG, Path } from "../PL/VE.mjs";
 
 
 export default class SpeechBubble {
     
-    static bubbles = [];
     static BUBBLE_ZINDEX = 90;
-
-    static get active() {
-        return this.bubbles.filter(sb => sb.writer.writing);
-    }
-    static getByChar(char) {
-        return SB.bubbles.find(sb => sb.char === char);
-    }
+    
     static jump() {
         this.bubbles.forEach(sb => sb.jump());
     }
@@ -23,26 +15,18 @@ export default class SpeechBubble {
         const promises = [...this.bubbles].map(sb => sb.remove());
         return Promise.all(promises).then(() => callback?.());
     }
+    
 
     __lifes = this.constructor.BUBBLE_ZINDEX;
     
     constructor(char) {
-        SB.bubbles.push(this);
-        this.char = char;
-
         this.body = document.createElement("div");
         this.body.className = "hidden sb-body";
         char.el.appendChild(this.body);
         
         this.face = new Text();
         this.body.appendChild(this.face);
-        
-        this.writer = new SpeechWriter(this);
         this.tail = new BubbleTail(this);
-        
-        this.#flyOut();
-        this.#startDrawing();
-        this.#startColliding();
     }
     
     get text() {
@@ -58,6 +42,15 @@ export default class SpeechBubble {
     set lifes(lifes) {
         this.__lifes = lifes + 90;
         this.char.el.style.zIndex = 90 + lifes;
+    }
+    
+    emerge(char) {
+        if (char.el.matches(":has(.sb-body)")) return;
+        char.el.appendChild(this.body);
+
+        this.#flyOut()
+        this.#startDrawing();
+        this.#startColliding();
     }
     
     #flyOut() {

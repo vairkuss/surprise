@@ -1,5 +1,6 @@
 import path from "path";
 import fs from "fs";
+import ds from "./storage.mjs";
 
 
 export default class FileLoader {
@@ -18,15 +19,16 @@ export default class FileLoader {
     }
     
     #styles(title) {
-        const link = href => `<link rel="stylesheet" href="${href}" />`;
-        const commonPath = path.join("client", "styles");
-        const common = this.folder(commonPath).reduce((styles, ctl) => {
-            return styles + link(`client/styles/${ctl}`);
-        }, '');
-        const pagePath = path.join("local", "pages", title, "styles");
-        const page = this.folder(pagePath).reduce((styles, ctl) => {
-            return styles + link(`local/pages/${title}/styles/${ctl}`);
-        }, '');
+        const link = url => `<link rel="stylesheet" href="${url}">`
+        const styleFolder = (...pathParts) => {
+            const styleDirPath = path.join(pathParts);
+            this.folder(styleDirPath).reduce((styles, css) => {
+                const url = pathParts.concat(css).join('/');
+                return styles + link(url);
+            }, '');
+        };
+        const common = styleFolder("client", "styles");
+        const page = styleFolder("local", "pages", title, "styles");
         return common + page;
     }
     

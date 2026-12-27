@@ -13,7 +13,7 @@ class NodeCollection {
     }
     
     add(href, data) {
-        const [name, ...rest] = href.split('/');
+        const [name, ...rest] = href.replaceAll(/\.[^/]*$|\./g, '').split('/');
         if (!this.__NAMES.includes(name)) {
             this.__NAMES.push(name);
         }
@@ -26,7 +26,7 @@ class NodeCollection {
     }
     
     followPath(href) {
-        return href.split('/').reduce((folder, name) => {
+        return href.replaceAll(/\.[^/]*$|\./g, '').split('/').reduce((folder, name) => {
             return folder?.[name];
         }, this);
     }
@@ -35,11 +35,13 @@ class NodeCollection {
         root.__NAMES.forEach(name => {
             if (root[name] instanceof String) {
                 this[name] ??= root[name];
-            } else if (this[name] && typeof this[name] === "object") {
+            } else if (this[name] instanceof Object) {
                 this[name].merge(root[name]);
             } else {
                 this[name] ??= Object.create(Object.getPrototypeOf(this));
-                Object.assign(this[name], root[name]);
+                for (const name of root.__NAMES) {
+                    this.add(name, root[name]);
+                }
             }
         });
     }
@@ -84,7 +86,7 @@ export default class DataStorage {
         ents.forEach(ent => {
             if (!ent.isFile()) return;
             const filePathNames = ent.parentPath.split(path.sep).concat(ent.name);
-            const fileData = func?.(filePathNames.join(path.sep)) || filePathNames;
+            const fileData = func?.(filePathNames.join(path.sep)) || filePathNames.join('/');
             root.add(filePathNames.join("/"), fileData);
         });
         return root.followPath(dirPath.replaceAll('\\', '/'));
@@ -105,11 +107,11 @@ export default class DataStorage {
         const { named, random } = this.#loadRoot(iconsPath);
         this.icons = {
             named: named.__NAMES.reduce((buffer, name) => {
-                buffer[name] = named[name].toString("utf-8");
+                buffer[name] = fs.readFileSync(named[name]).toString("utf-8");
                 return buffer;
             }, {}),
             random: random.__NAMES.map(name => {
-                return random[name].toString("utf-8");
+                return fs.readFileSync(random[name]).toString("utf-8");
             })
         }
     }
@@ -143,8 +145,11 @@ export default class DataStorage {
         meta.merge(this.pages[pageTitle]);
 
         const dialogues = this.dialogues[this.save.stage][pageTitle];
-        if (dialogues) {
-            const chars = dialogues.chars.map(name => this.#loadChars[name]);
+        if (dialogues.chars.length) {
+            const chars = dialogues.chars.reduce((obj, name) => {
+                obj[name] = this.chars[name];
+                return obj;
+            }, {});
             meta.assign({ dialogues, chars });
         }
         return meta;
