@@ -24,18 +24,18 @@
     
     <div class="mid">
         <div class="left">
-            <div class="btn block" onclick="prev()">
-                <div class="load-svg icon">arrowA</div>
+            <div id="a" class="btn block" onclick="prev()">
+                <div class="load-svg icon">a</div>
             </div>
         </div>
         <div class="right">
-            <div class="btn block" onclick="next()">
-                <div class="load-svg icon">arrowD</div>
+            <div id="d" class="btn block" onclick="next()">
+                <div class="load-svg icon">d</div>
             </div>
         </div>
         <div class="bot">
-            <div class="btn block" onclick="transition([0, -1], '25285')">
-                <div class="load-svg icon">arrowS</div>
+            <div id="s" class="btn block" onclick="transition([0, -1], '25285')">
+                <div class="load-svg icon">s</div>
             </div>
         </div>
     </div>

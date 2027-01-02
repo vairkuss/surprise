@@ -1,21 +1,26 @@
 import CharObj from "./CO.mjs";
-import SpeechBubble from "./SB.mjs"
-import ChoiceHandler from "./CH.mjs"
+import SpeechBubble from "./SB.mjs";
+import SpeechWriter from "./SW.mjs";
+import ChoiceHandler from "./CH.mjs";
 
 
 class DialogueHandler {
     
-    static #branch = {};
-    static #history = {};
-    static #replica;
+    static #script;
+    static #chars;
+    static #ids;
+    static #history;
     static #excerpt;
+    static #replica;
     static get silence() {
-        return this.#excerpt == null && !SpeechBubble.active.length;
+        return !(this.#excerpt || SpeechWriter.active.length);
     }
     
     static #updateHistory(char, value, relative) {
-        const now = relative * (this.#history[char.name] ?? 0) + value;
-        this.#history[char.name] = Math.min(now, this.#branch[char.name].length - 1);
+        const i = this.#ids[char.name];
+        const now = relative * (this.#history[i] ?? 0) + value;
+        this.#history[i] = Math.min(now, this.#script[i].length - 1);
+        // TODO: вопросы к this.#history
     }
 
     static #startDialogue(char) {
@@ -24,27 +29,30 @@ class DialogueHandler {
     }
     
     static #readDialogue(char) {
-        const freeze = ":not(.antifreeze) .btn";
-        document.querySelectorAll(freeze).forEach(btn => {
+        const freeze = ":not(.antifreeze) .btn:not(.frozen)";
+        const frozen = document.querySelectorAll(freeze);
+        frozen.forEach(btn => {
             btn.classList.add("frozen");
         });
         addEventListener("dhDialogueEnd", () => {
             SpeechBubble.remove();
             this.#updateHistory(char, 1, true);
             CharObj.idle();
-            document.querySelectorAll(".frozen").forEach(btn => {
+            frozen.forEach(btn => {
                 btn.classList.remove("frozen");
             });
         }, { once: 1 });
-        const dialogues = this.#branch[char.name];
-        const now = this.#history[char.name] ?? 0;
-        const dialogue = dialogues[now];
+        const i = this.#ids[char.name];
+        const target = this.#script[i];
+        const current = this.#history[i] ?? 0;
+        const dialogue = target[current];
         const excerpt = dialogue[this.#excerpt];
-        addEventListener("chChosen", e => {
+        addEventListener("chChosen", evt => {
             SpeechBubble.remove().then(() => {
-                this.#processChoice(e.detail, char);
+                this.#processChoice(evt.detail, char);
             });
         }, { once: 1 });
+        console.log({i, target, current, dialogue, excerpt})
         this.#readExcerpt(excerpt);
     }
     
@@ -53,30 +61,35 @@ class DialogueHandler {
         before?.forEach(({ id, pose }) => {
             CharObj.find(id).pose = pose;
         });
-        replicas?.forEach(({ id, text, pose }, replica) => {
+        replicas?.forEach(({ i, text, pose }, replica) => {
             addEventListener(`dhReplica${replica}`, () => {
-                CharObj.find(id).say(text, pose, replica);
+                const charName = this.#chars[i];
+                CharObj.find(charName).say(text, pose, replica);
             }, { once: 1 });
         });
         this.#onContinue(replicas.length, choice);
     }
     
     static #onContinue(end, choice) {
-        if (!SpeechBubble.active.length) {
+        if (!SpeechWriter.active.length) {
             SpeechBubble.hit();
-            this.call(`dhReplica${this.#replica++}`);
+            window.call(`dhReplica${this.#replica++}`);
         }
+        console.log({end, choice, replica: this.#replica})
         if (this.#replica >= end) {
-            const { writer } = SpeechBubble.active.at(-1) ?? {};
+            console.log("choosing:", choice)
+            const { writer } = SpeechWriter.active[-1] ?? {};
             if (writer) {
                 writer.onWriteEnd(() => ChoiceHandler.setChoice(choice));
+                // чето тут мутное мутится
             } else {
                 ChoiceHandler.setChoice(choice);
             }
         } else {
+            console.log("continue:", this.#replica)
             addEventListener("click", () => {
                 this.#onContinue(end, choice);
-            }, { capture: 1, once: 1 });
+            }, { capture: true, once: true });
         }
     }
     
@@ -94,7 +107,7 @@ class DialogueHandler {
             if (this.#excerpt) {
                 this.#readDialogue(char);
             } else {
-                call("dhDialogueEnd");
+                window.call("dhDialogueEnd");
             }
         }, 0.4 * 1000);
     }
@@ -111,10 +124,15 @@ class DialogueHandler {
     }
     
     static #loadBranch() {
-        const { stage } = window.meta.save;
-        Object.assign(this.#branch, window.meta.replicas);
-        window.meta.save.talked[stage][document.title] ??= {};
-        this.#history = window.meta.save.talked[stage][document.title];
+        const { stage } = window.res.save;
+        this.#script = window.res.dialogues.script;
+        this.#chars = window.res.dialogues.chars
+        this.#ids = this.#chars.reduce((obj, charName, i) => {
+            return Object.assign(obj, { [charName]: i }); 
+        }, {});
+        window.res.save.talked[stage] ??= {};
+        window.res.save.talked[stage][document.title] ??= {};
+        this.#history = window.res.save.talked[stage][document.title];
     }
     
     static #loadChars() {
@@ -132,8 +150,8 @@ class DialogueHandler {
     }
 
     static async #transferDefs() {
-        const data = await fetch("./choWheelGrads.svg").then(res => res.text());
-        const tree = new DOMParser().parseFromString(data);
+        const data = await fetch("/client/modules/DH/choWheelGrads.svg").then(res => res.text());
+        const tree = new DOMParser().parseFromString(data, "image/svg+xml");
         const defs = document.querySelector("#defs");
         tree.querySelectorAll("defs > *").forEach(child => {
             defs.appendChild(child);
@@ -141,13 +159,13 @@ class DialogueHandler {
     }
     
     static async init() {
-        if (!window.meta.dialogues || this.#branch) return;
+        if (!window.res.dialogues || this.#script) return;
         this.#loadBranch();
         this.#loadChars();
         await this.#transferDefs();
         
         if (CharObj.chars.length) {
-            root.appendChild(ChoiceHandler.cc.base);
+            document.getElementById("content").appendChild(ChoiceHandler.cc.base);
         }
         
         ChoiceHandler.init();
@@ -155,9 +173,9 @@ class DialogueHandler {
 }
 
 
-if (!window.meta) {
+if (window.res) {
+    DialogueHandler.init();
+} else {
     window.pending ??= [];
     window.pending.push(DialogueHandler);
-} else {
-    DialogueHandler.init();
 }

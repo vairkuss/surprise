@@ -12,7 +12,7 @@
                 
                 <div id="buttons">
                     <div class="btn block">
-                        <div class="load-svg icon">arrowW</div>
+                        <div class="load-svg icon">w</div>
                     </div>
                     <div class="btn block">
                         <div class="load-svg icon">rune</div>

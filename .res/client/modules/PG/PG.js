@@ -60,9 +60,10 @@ export default class ParticleGenerator {
 }
 
 
-if (!window.meta) {
+if (window.res) {
+    ParticleGenerator.init();
+} else {
     window.pending ??= [];
     window.pending.push(ParticleGenerator);
-} else {
-    ParticleGenerator.init();
 }
+

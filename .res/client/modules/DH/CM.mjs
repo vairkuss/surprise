@@ -51,7 +51,7 @@ class ChoiceSector {
         this.color = rgb.reduce((hex, byte) => {
             return hex + byte.toString(16).padStart(2, '0');
         }, '#');
-        call(`cfReady${this.i}`);
+        window.call(`cfReady${this.i}`);
     }
     
     #setIcon() {
@@ -60,9 +60,9 @@ class ChoiceSector {
             : this.value < 0 ? "pat"
             : null;
         if (name != null) {
-            this.icon = data.icons.named[name];
+            this.icon = window.res.icons.named[name];
         } else {
-            const random = Object.values(data.icons.random);
+            const random = Object.values(window.res.icons.random);
             const hex = this.color.slice(5);
             const number = parseInt(hex, 16);
             const index = number % random.length;
@@ -154,7 +154,7 @@ class ChoieWheel {
             ["fr", this.sizes.inR],
             ["r", this.sizes.outR]
         );
-        const colors = document.getById(`cho-wheel-grad${name}-colors`);
+        const colors = document.getElementById(`cho-wheel-grad${name}-colors`);
         gradient.cloneChildren(colors);
         gradient.appendTo(this.body.defs.el);
     }
@@ -186,10 +186,10 @@ class ChoieWheel {
 export default class ChoiceMenu {
 
     constructor(choices) {
-        this.menu = document.create("div");
+        this.menu = document.createElement("div");
         this.menu.id = "cho-menu";
         this.menu.classList.add("hidden");
-        this.pre = this.menu.appendChild(document.create("pre"));
+        this.pre = this.menu.appendChild(document.createElement("pre"));
         this.pre.id = "cho-text";
         this.text = this.pre.appendChild(new Text());
         this.choices = choices;
@@ -198,14 +198,13 @@ export default class ChoiceMenu {
     updateMenu() {
         this.text.nodeValue = '';
         this.wheel?.body.remove();
-        const base = this.menu.parent;
-        if (base) {
-            this.wheel = new ChoieWheel(base, this.choices);
-            this.wheel.body.appendTo(this.menu);
-            const wheelStyle = getComputedStyle(this.wheel.body.el);
-            const wheelBottom = parseFloat(wheelStyle.bottom);
-            this.pre.style.bottom = `${wheelBottom + this.wheel.sizes.outR}px`;
-        }
+        const base = this.menu.parentElement;
+        if (!base) return;
+        this.wheel = new ChoieWheel(base, this.choices);
+        this.wheel.body.appendTo(this.menu);
+        const wheelStyle = getComputedStyle(this.wheel.body.el);
+        const wheelBottom = parseFloat(wheelStyle.bottom);
+        this.pre.style.bottom = `${wheelBottom + this.wheel.sizes.outR}px`;
     }
     
     blinkText() {

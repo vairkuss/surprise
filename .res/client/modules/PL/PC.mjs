@@ -1,13 +1,22 @@
+const SIGNALS = {
+    arrowup: "w",
+    arrowright: "d",
+    arrowdown: "s",
+    arrowleft: "a",
+    " ": "space"
+}
+
+
 export default class PageController {
     
     static #lastClick = 0;
     static #dtl = 300; //double tap latency
 
     static #postSave() {
-        fetch(`${location.origin}/post/save`, {
+        fetch(`${location.origin}/post/upd-save`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(window.meta.save)
+            body: JSON.stringify(window.res.save)
         });
     }
     
@@ -20,6 +29,11 @@ export default class PageController {
         };
         window.send = (eName, detail) => {
             dispatchEvent(new CustomEvent(eName, { detail }));
+        }
+        window.await = async (eName, opts) => {
+            return Promise(res => {
+                addEventListener(eName, res, opts);
+            });
         }
         window.transition = ([x, y], url) => {
             root.style.translate = `calc(${x} * -100vw) calc(${y} * 100vh)`;
@@ -46,21 +60,38 @@ export default class PageController {
     }
     
     static #setListeners() {
-        body.addEventListener("click", e => {
+        body.addEventListener("click", evt => {
             const now = Date.now();
             const clickInterval = now - this.#lastClick;
             const doubleTap = clickInterval < this.#dtl;
-            if (doubleTap) e.preventDefault();
+            if (doubleTap) evt.preventDefault();
             this.#lastClick = now;
         });
+
+        function kbdDispatch(kbdEvt, evtName) {
+            const key = kbdEvt.key.toLowerCase();
+            const signal = SIGNALS[key] ?? key;
+            const id = kbdEvt.shiftKey ? signal.toUpperCase() : signal;
+            const el = document.getElementById(id);
+            if (el?.matches(":not(.hidden, .masked, .disabled, .frozen)")) {
+                el.dispatchEvent(new Event(evtName));
+            }
+        }
+        addEventListener("keydown", kbdEvt => {
+            kbdDispatch(kbdEvt, "pointerdown");
+        });
+        addEventListener("keyup", kbdEvt => {
+            kbdDispatch(kbdEvt, "pointerup");
+        });
+        
         addEventListener("pcChangeClass", e => {
             const { el, action, args } = e.detail;
             this.styleChangePreventer.disconnect();
             el.classList[action](...args);
             this.#setObservers();            
         });
-        addEventListener("pcChangeStyle", e => {
-            const { el, pairs } = e.detail;
+        addEventListener("pcChangeStyle", evt => {
+            const { el, pairs } = evt.detail;
             this.styleChangePreventer.disconnect();
             for (const [prop, value] of pairs) {
                 el.style.setProperty(prop, value);
@@ -71,7 +102,7 @@ export default class PageController {
     
     static #appear() {
         const item = sessionStorage.getItem("transition");
-        if (item != null) {
+        if (item) {
             const [x, y] = JSON.parse(item);
             root.style.transition = "none";
             void root.offsetWidth;
@@ -81,15 +112,15 @@ export default class PageController {
             root.style.transition = '';
             root.style.filter = '';
             root.style.translate = '';
+            sessionStorage.removeItem("transition");
         }
-        sessionStorage.removeItem("transition");
         body.removeAttribute("style");
-        cover.style.height = 0;
+        cover.style.removeProperty("height");
     }
     
     static #setColor() {
         const mColor = localStorage.getItem("mColor");
-        if (mColor != null) {
+        if (mColor) {
             html.style.setProperty("--m-color", mColor);
         }
     }

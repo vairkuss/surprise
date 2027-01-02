@@ -1,25 +1,18 @@
-/* BEASTAXY */
-
-import Board from "./scripts/B.mjs"
+import Board from "./scripts/B.mjs";
 
 
 class Proposition {
-
-    static beast;
     
-    static async #fetchData() {
-        const res = await fetch(`${location.origin}/get/beast`);
-        return await res.json();
-    }
-    
-    static #loadCanvas() {
-        for (const collection in data.canvas) {
-            const sets = beast.canvas[collection];
-            for (const set in sets) {
-                const sprites = sets[set];
-                for (const sprite in sprites) {
-                    const bytes = new TextEncoder().encode(sprites[sprite]);
-                    sprites[sprite] = new Uint8ClampedArray(bytes);
+    static async #loadCanvasSprites() {
+        const { canvas } = window.res;
+        for (const collectionName in canvas) {
+            const collection = canvas[collectionName];
+            for (const setName in collection) {
+                const set = collection[setName];
+                for (const sprite in set) {
+                    await fetch(set[sprite]).then(res => res.bytes()).then(bytes => {
+                        set[sprite] = new Uint8ClampedArray(bytes);
+                    });
                 }
             }
         }
@@ -53,17 +46,16 @@ class Proposition {
     }
     
     static init() {
-        this.#fetchData().then(beast => {
-            this.beast = beast;
-            this.#loadCanvas();
-            this.#developBlocks();
-            Board.init();
-        })
+        this.#loadCanvasSprites();
+        this.#developBlocks();
+        Board.init();
     }
 }
 
 
-if (window.data == null) {
-    if (window.pending == null) window.pending = [];
+if (window.res) {
+    Proposition.init();
+} else {
+    window.pending ??= [];
     window.pending.push(Proposition);
-} else Proposition.init();
+}

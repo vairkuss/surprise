@@ -12,7 +12,7 @@ export default class ActionButton {
         }, true);
         this.animFps = animFps;
         this.cooldown = cooldown;
-        [this.default, ...this.sprites] = Object.values(beast.ui[id]);
+        [this.default, ...this.sprites] = Object.values(window.res.ui[id]);
         this.active = 0;
         this.frozen = false;
     }

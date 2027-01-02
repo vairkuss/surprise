@@ -4,7 +4,11 @@
 class Collection {
     
     static init() {
-        this.sc = loadScene("shelfaxy");
+        // this.sc = loadScene("shelfaxy");
+    }
+
+    get sc() {
+        console.log("scene loaded");
     }
 }
 
@@ -14,11 +18,13 @@ window.prev = () => {
 }
 
 window.next = () => {
-    Colloction.sc;
+    Collection.sc;
 }
 
 
-if (window.data == null) {
-    if (window.pending == null) window.pending = [];
+if (window.res) {
+    Collection.init();
+} else {
+    window.pending ??= [];
     window.pending.push(Collection);
-} else Collection.init();
+}

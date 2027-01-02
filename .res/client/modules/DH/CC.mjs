@@ -132,7 +132,7 @@ export default class ChoiceChip {
         if (this.transition) clearTimeout(this.transition);
         this.transition = setTimeout(() => {
             this.transition = null;
-            call("ccChangeIcon");  
+            window.call("ccChangeIcon");  
         }, wait);
     }
     

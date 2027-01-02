@@ -13,11 +13,11 @@
 		"replica": {
 			"type": "object",
 			"properties": {
-				"id":    { "type": "integer" },
+				"i":    { "type": "integer" },
 				"pose":  { "type": "string" },
 				"text":  { "type": "string" }
 			},
-			"required": [ "id" ],
+			"required": [ "i" ],
 			"additionalProperties": false
 		},
 

@@ -3,9 +3,14 @@ export default class CanvasFigure {
     constructor(color, cords, b=0, mode=0, bias=[0, 0]) {
         this.color = color;
         this.b = b;
-        this.bBias = 0; // b * mode;
+        this.bBias = b * mode;
         [this.x, this.y] = cords;
         this.bias = bias;
+    }
+
+    prepare(ctx) {
+        const draw = this.b ? "stroke" : "fill";
+        ctx[`${draw}Style`] = this.color; 
     }
 }
 
@@ -19,6 +24,7 @@ export class Rect extends CanvasFigure {
     }
 
     draw(ctx, tileSize) {
+        this.prepare(ctx);
         ctx.lineWidth = tileSize * this.b;
         ctx.beginPath();
         ctx.roundRect(
@@ -27,8 +33,8 @@ export class Rect extends CanvasFigure {
             tileSize * (this.w - this.bBias),
             tileSize * (this.h - this.bBias),
             this.radii instanceof Array
-                ? this.radii.map(r => r * tileSize)
-                : this.radii * tileSize
+            ? this.radii.map(r => r * tileSize)
+            : this.radii * tileSize
         );
         ctx[this.b ? "stroke" : "fill"]();
     }
@@ -67,8 +73,9 @@ export class Side extends CanvasFigure {
         this.begin = corners[dir];
         this.end = corners[(dir + 1) % 4];
     }
-
+    
     draw(ctx, tileSize) {
+        this.prepare(ctx);
         if (this.dir < 0) return;
         const calc = arr => arr.map((v, i) => (v + this.bias[i]) * tileSize + (-this.bBias) ** v);
         const [x1, y1] = calc(this.begin);
@@ -82,10 +89,17 @@ export class Side extends CanvasFigure {
     }
 }
 
-export class Sprite {
-
-    constructor(data) {
-        const uint8 = new TextEncoder().encode(data);
-        this.buffer = uint8.buffer;
+export class ComplexFigure {
+    
+    figures = [];
+    
+    constructor(...figures) {
+        this.figures = [...figures];
+    }
+    
+    draw(ctx, tileSize) {
+        this.figures.forEach(figure => {
+            figure.draw(ctx, tileSize);
+        })
     }
 }

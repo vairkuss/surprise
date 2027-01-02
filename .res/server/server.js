@@ -34,7 +34,6 @@ const SERVER = http.createServer(async (req, res) => {
             
         case "/":
         case "/25285":
-            console.log(`\ngovn1\n\n${fl.html("INFILAXY").data}\n\ngovn1\n`)
             sendPage("INFILAXY");
         break;
         
@@ -64,12 +63,8 @@ const SERVER = http.createServer(async (req, res) => {
             rr.sendData({ data: testHTML, ext: "html", code: 200 });
         break;
         
-        
-        case "/get/beast":
-            rr.sendObj(DataStorage.beast);
-        break;
             
-        case "/post/meta":
+        case "/post/get-res":
             if (req.method !== "POST") return notFound();
             req.on("data", data => body += data);
             req.on("end", () => {
@@ -78,7 +73,7 @@ const SERVER = http.createServer(async (req, res) => {
             });
         break;
         
-        case "/post/save":
+        case "/post/upd-save":
             if (req.method !== "POST") return notFound();
             req.on("data", data => body += data);
             req.on("end", () => {

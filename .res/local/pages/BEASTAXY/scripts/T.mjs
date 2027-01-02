@@ -10,11 +10,7 @@ export default class TileObj {
         ]);
     }
     
-    draw([ctx, tileSize], ...dfs) {
-        dfs?.forEach((df, i) => {
-            const draw = df.b ? "stroke" : "fill";
-            ctx[`${draw}Style`] = df.color; 
-            df.draw(ctx, tileSize);
-        })
+    draw([ctx, tileSize], df) {
+        df.draw(ctx, tileSize);
     }
 }

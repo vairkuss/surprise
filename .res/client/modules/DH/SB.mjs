@@ -4,29 +4,34 @@ import { SVG, Path } from "../PL/VE.mjs";
 export default class SpeechBubble {
     
     static BUBBLE_ZINDEX = 90;
-    
+    static bubbles = [];
+
     static jump() {
         this.bubbles.forEach(sb => sb.jump());
     }
     static hit() {
         this.bubbles.forEach(sb => sb.hit());
     }
-    static remove(callback) {
-        const promises = [...this.bubbles].map(sb => sb.remove());
-        return Promise.all(promises).then(() => callback?.());
+    static async remove() {
+        const promises = Array.from(this.bubbles, sb => sb.remove());
+        return await Promise.all(promises);
     }
     
 
     __lifes = this.constructor.BUBBLE_ZINDEX;
     
     constructor(char) {
+        SpeechBubble.bubbles.push(this);
         this.body = document.createElement("div");
         this.body.className = "hidden sb-body";
-        char.el.appendChild(this.body);
+        this.char = char;
+        this.char.el.appendChild(this.body);
         
         this.face = new Text();
         this.body.appendChild(this.face);
         this.tail = new BubbleTail(this);
+
+        this.active = false;
     }
     
     get text() {
@@ -44,13 +49,13 @@ export default class SpeechBubble {
         this.char.el.style.zIndex = 90 + lifes;
     }
     
-    emerge(char) {
-        if (char.el.matches(":has(.sb-body)")) return;
-        char.el.appendChild(this.body);
-
+    async emerge() {
+        if (this.active) return;
         this.#flyOut()
         this.#startDrawing();
         this.#startColliding();
+        this.active = true;
+        return new Promise(res => setTimeout(res, 0.4 * 1000));
     }
     
     #flyOut() {
@@ -114,7 +119,7 @@ export default class SpeechBubble {
             const sizeStyle = parseFloat(style.minHeight);
             const size = Number.isNaN(sizeStyle) ? 0 : sizeStyle
             const mrg = size / 2;
-            const fromBelow = SB.bubbles.reduce((h, sb) => {
+            const fromBelow = SpeechBubble.bubbles.reduce((h, sb) => {
                 const sbRect = sb.body.getBoundingClientRect();
                 return sbRect.top >= rect.top
                     ? h + sbRect.height + mrg
@@ -144,8 +149,8 @@ export default class SpeechBubble {
     }
     
     remove() {
-        const id = SB.bubbles.indexOf(this);
-        SB.bubbles.splice(id, 1);
+        const id = SpeechBubble.bubbles.indexOf(this);
+        SpeechBubble.bubbles.splice(id, 1);
         clearTimeout(this.collisionTimeout);
         clearInterval(this.collisionInterval);
         clearInterval(this.drawInterval);
@@ -175,7 +180,7 @@ class BubbleTail {
             cn: "sb-tail",
             parent: this.sb.body
         }).el;
-        this.path = new Path(d, { parent: this.svg });
+        this.path = new Path('', { parent: this.svg });
     }
     
     update() {
@@ -220,4 +225,4 @@ class BubbleTail {
 }
 
 
-// window.shutSB = () => SB.bubbles.forEach(sb => clearInterval(sb.drawInterval));
+// window.shutSB = () => SpeechBubble.bubbles.forEach(sb => clearInterval(sb.drawInterval));

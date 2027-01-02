@@ -6,14 +6,16 @@ export default class PageBuilder {
     static #loadSVG() {
         document.querySelectorAll(".load-svg").forEach(icon => { 
             icon.classList.remove("load-svg");
-            const text = [...icon.childNodes].find(child => {
-                return child.nodeType === Node.TEXT_NODE;
-            });
+            const text = icon.firstChild;
             const name = text?.nodeValue;
-            const donor = window.meta.icons.named[name];
-            if (donor != null) {
+            const donor = window.res.icons.named[name];
+            if (donor) {
                 text.remove();
-                new SVG([], { parse: donor, parent: icon, fill: "url(#text-grad)" });
+                new SVG([], {
+                    parent: icon,
+                    parse: donor,
+                    fill: "url(#text-grad)"
+                });
             }
         });
     }
@@ -34,32 +36,29 @@ export default class PageBuilder {
         dispatchEvent(new Event("resize"));
     }
     
-    
-    static #assignBtnFuncs() {
-        document.querySelectorAll("*[onclick]").forEach(btn => {
-            const func = btn.getAttribute("onclick");
-            assignBtnFunc(btn, func);
-            btn.removeAttribute("onclick");
+    static #assignOnclick() {
+        document.querySelectorAll("*[onclick]").forEach(target => {
+            const func = target.getAttribute("onclick");
+            window.assignOnclick(target, func);
+            target.removeAttribute("onclick");
         });
-        document.body.addEventListener("pointerup", () => {
+        window.body.addEventListener("pointerup", () => {
             const timeout = sessionStorage.getItem("btnTimeout");
             clearTimeout(timeout);
         });
     }
     
     static init() {
-        this.#loadSVG();
-        this.#startAdjusting();
-        window.assignBtnFunc = (btn, func, once) => {
-            const processStateChange = () => {
-                if (btn.matches(".masked")) {
-                    btn.classList.remove("masked");
-                    btn.style.transform = "scale(1.2)";
-                    setTimeout(() => {
-                        btn.removeAttribute("style");
-                    }, 400);
+        window.assignOnclick = (targetEl, func, once) => {
+            function processStateChange() {
+                if (targetEl.matches(".masked")) {
+                    targetEl.classList.remove("masked");
+                    targetEl.style.transform = "scale(1.2)";
+                    targetEl.addEventListener("pointerup", () => {
+                        targetEl.removeAttribute("style");
+                    }, { once: true });
                     if (once) {
-                        assignBtnFunc(btn, func, once);
+                        window.assignOnclick(targetEl, func, once);
                     }
                 } else {
                     const timeout = setTimeout(() => {
@@ -72,9 +71,15 @@ export default class PageBuilder {
                     sessionStorage.setItem("btnTimeout", `${timeout}`);
                 }
             }
-            btn.addEventListener("pointerdown", processStateChange, { once });
+            const signature = ["pointerdown", processStateChange, { once }];
+            targetEl.addEventListener(...signature);
+            return signature;
         }
-        this.#assignBtnFuncs();
-        document.body.removeAttribute("style");
+
+        this.#loadSVG();
+        this.#startAdjusting();
+        this.#assignOnclick();
+
+        window.body.removeAttribute("style");
     }
 }

@@ -26,7 +26,9 @@ class NodeCollection {
     }
     
     followPath(href) {
-        return href.replaceAll(/\.[^/]*$|\./g, '').split('/').reduce((folder, name) => {
+        const destination = href.replaceAll('\\', '/');
+        const { dir, name } = path.parse(destination);
+        return dir.split('/').concat(name).reduce((folder, name) => {
             return folder?.[name];
         }, this);
     }
@@ -75,59 +77,48 @@ export default class DataStorage {
         fs.writeFileSync(this.#savePath, JSON.stringify(this.save));
     }
 
-    static #loadDialogues() {
-        const dialoguesPath = path.join("local", "data", "dialogues.json");
-        this.dialogues = this.fl.json(dialoguesPath);
+    static #loadJSON(fileName) {
+        const dialoguesPath = path.join("local", "data", `${fileName}.json`);
+        this[fileName] = this.fl.json(dialoguesPath);
     }
     
-    static #loadRoot(dirPath, func) {
+    static #loadFolder(folderName) {
+        const dirPath = path.join("local", folderName);
         const ents = this.fl.folder(dirPath, { recursive: true, withFileTypes: true });
         const root = new NodeCollection();
         ents.forEach(ent => {
             if (!ent.isFile()) return;
-            const filePathNames = ent.parentPath.split(path.sep).concat(ent.name);
-            const fileData = func?.(filePathNames.join(path.sep)) || filePathNames.join('/');
-            root.add(filePathNames.join("/"), fileData);
+            const filePath = ent.parentPath.split(path.sep).concat(ent.name).join('/');
+            root.add(filePath);
         });
-        return root.followPath(dirPath.replaceAll('\\', '/'));
+        this[folderName] = root.followPath(dirPath);
     }
 
     static #loadPages() {
-        const pagesPath = path.join("local", "pages");
-        const pages = this.#loadRoot(pagesPath);
-        this.pages = pages.__NAMES.reduce((root, name) => {
-            const { res } = pages[name];
-            root.add(name, res ?? new NodeCollection());
-            return root;
-        }, new NodeCollection());
+        this.#loadFolder("pages");
+        this.pages.__NAMES.forEach(name => {
+            this.pages[name] = this.pages[name].res ?? new NodeCollection();
+        });
     }
 
     static #loadIcons() {
-        const iconsPath = path.join("local", "icons");
-        const { named, random } = this.#loadRoot(iconsPath);
-        this.icons = {
-            named: named.__NAMES.reduce((buffer, name) => {
-                buffer[name] = fs.readFileSync(named[name]).toString("utf-8");
-                return buffer;
-            }, {}),
-            random: random.__NAMES.map(name => {
-                return fs.readFileSync(random[name]).toString("utf-8");
-            })
-        }
-    }
-    
-    static #loadChars() {
-        const charsPath = path.join("local", "chars");
-        this.chars = this.#loadRoot(charsPath);
+        this.#loadFolder("icons");
+        this.icons.named.__NAMES.forEach(name => {
+            this.icons.named[name] = fs.readFileSync(this.icons.named[name]).toString("utf-8");
+        }, {});
+        this.icons.random = this.icons.random.__NAMES.map(name => {
+            return fs.readFileSync(this.icons.random[name]).toString("utf-8");
+        });
     }
 
     static load(loader) {
         this.fl = loader;
         this.#loadSave();
-        this.#loadDialogues();
         this.#loadPages();
         this.#loadIcons();
-        this.#loadChars();
+        this.#loadJSON("music");
+        this.#loadJSON("dialogues");
+        this.#loadFolder("chars");
     }
     
     static gather(pageTitle) {
@@ -137,21 +128,21 @@ export default class DataStorage {
             console.error(`$ [${errorTime}] <500> STORAGE GATHER ERROR: PAGE "${pageTitle}" NOT FOUND`);
             return;
         }
-        const meta = new NodeCollection();
+        const res = new NodeCollection();
 
         ["save", "icons", "music"].forEach(key => {
-            meta.add(key, this[key]);
+            res.add(key, this[key]);
         });
-        meta.merge(this.pages[pageTitle]);
+        res.merge(this.pages[pageTitle]);
 
         const dialogues = this.dialogues[this.save.stage][pageTitle];
-        if (dialogues.chars.length) {
+        if (dialogues) {
             const chars = dialogues.chars.reduce((obj, name) => {
                 obj[name] = this.chars[name];
                 return obj;
             }, {});
-            meta.assign({ dialogues, chars });
+            res.assign({ dialogues, chars });
         }
-        return meta;
+        return res;
     }
 }

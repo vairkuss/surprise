@@ -21,8 +21,8 @@ export default class FileLoader {
     #styles(title) {
         const link = url => `<link rel="stylesheet" href="${url}">`
         const styleFolder = (...pathParts) => {
-            const styleDirPath = path.join(pathParts);
-            this.folder(styleDirPath).reduce((styles, css) => {
+            const styleDirPath = path.join(...pathParts);
+            return this.folder(styleDirPath).reduce((styles, css) => {
                 const url = pathParts.concat(css).join('/');
                 return styles + link(url);
             }, '');
@@ -100,7 +100,7 @@ export default class FileLoader {
             404: "Ресурс не найден",
             500: "Ошибка сервера",
             503: "Отключение сервера",
-            default: `Ответ сервера: ${code}`
+            default: "Ответ от сервера"
         }
         if (ext === "html") {
             const page = this.html("RESPONSE");

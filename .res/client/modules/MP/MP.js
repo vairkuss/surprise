@@ -9,9 +9,10 @@ class MusicPlayer {
 }
 
 
-if (!window.meta) {
+if (window.res) {
+    MusicPlayer.init();
+} else {
     window.pending ??= [];
     window.pending.push(MusicPlayer);
-} else {
-    MusicPlayer.init();
 }
+

@@ -1,5 +1,5 @@
 import TileObj from "./T.mjs";
-import { Tile } from "./CF.mjs";
+import { ComplexFigure, Tile } from "./CF.mjs";
 
 
 export class DashPreview extends TileObj {
@@ -12,8 +12,10 @@ export class DashPreview extends TileObj {
     
     draw(meta) {
         super.draw(meta,
-            new Tile(this.stroke, this.cords, 0.05),
-            new Tile(this.fill, this.cords)
+            new ComplexFigure(
+                new Tile(this.stroke, this.cords, 0.05),
+                new Tile(this.fill, this.cords)
+            )
         );
     }
 }
@@ -29,7 +31,7 @@ export default class Snake extends TileObj {
         this.dir = dir;
         this.tail = [];
         this.sprite = 0;
-        this.sprites = beast.canvas.S.run
+        this.sprites = window.res.canvas.S.run
         this.dashing = false;
     }
     
@@ -44,9 +46,11 @@ export default class Snake extends TileObj {
     
     draw(meta) {
         this.tail.toReversed().forEach(seg => seg.draw(meta));
-        super.draw(meta,
-            new Tile("#af6", this.cords),
-            new Tile("#392", this.cords, 0.05, -1)
+        super.draw(meta, 
+            new ComplexFigure(
+                new Tile("#af6", this.cords),
+                new Tile("#392", this.cords, 0.05, -1)
+            )
         );
     }
     

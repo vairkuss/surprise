@@ -60,8 +60,8 @@
     </div>
 
     <div class="mid top">
-        <div class="btn block" onclick="transition([0, 1], '25285')">
-            <div class="load-svg icon">arrowW</div>
+        <div id="w" class="btn block" onclick="transition([0, 1], '25285')">
+            <div class="load-svg icon">w</div>
         </div>
     </div>
 </div>

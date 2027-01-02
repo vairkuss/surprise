@@ -1,4 +1,4 @@
-import SpeechBubble from "./SB.mjs";
+import SpeechWriter from "./SW.mjs";
 
 
 export default class CharObj {
@@ -18,9 +18,10 @@ export default class CharObj {
         CharObj.chars.push(this);
         this.el = el;
         this.name = el.id;
+        this.res = window.res.chars[el.id];
+        this.body = el.querySelector(".sprite");
         this.anchor = el.querySelector(".anchor");
-        this.sprite = el.querySelector(".sprite");
-        this.sprites = window.meta.chars[el.id];
+        this.writer = new SpeechWriter(this);
         this.idle();
     }
     
@@ -39,7 +40,7 @@ export default class CharObj {
     set pose(pose) {
         if (typeof pose === "string") {
             const digit = this.talking ?? 0;
-            const src = this.sprites.talk[pose + digit];
+            const src = this.res.talk[pose + digit];
             if (src != null) this.src = src;
         }
     }
@@ -53,69 +54,56 @@ export default class CharObj {
     }
     
     #randomFrom(collection) {
-        const keys = Object.keys(collection);
-        const randomIndex = Math.trunc(keys.length * Math.random());
-        const key = keys[randomIndex];
-        return collection[key];
+        const values = Object.values(collection);
+        const randomIndex = Math.trunc(values.length * Math.random());
+        return values[randomIndex];
     }
     
     idle() {
-        this.src = this.#randomFrom(this.sprites.idle);
+        this.src = this.#randomFrom(this.res.idle);
     }
     hover() {
-        this.src = this.#randomFrom(this.sprites.hover);
+        this.src = this.#randomFrom(this.res.hover);
     }
     
-    say(text, pose, replica) {
+    say(text, pose) {
         this.pose = pose;
-        this.jump();
-        
-        const sw = new SpeechWriter(this)
-        if (sb == null) {
-            sb = new SpeechBubble(this);
-        } else {
-            sb.jump();
-        }
-        sb.writer.writeReplica(text, replica ?? this.name);
+        this.writer.writeReplica(text);
     }
     
     jump() {
-        this.sprite.style.bottom = "calc(3 * var(--sub-axis))";
+        this.body.style.bottom = "calc(3 * var(--sub-axis))";
         setTimeout(() => {
-            this.sprite.style.removeProperty("bottom");
-            if (!this.sprite.getAttribute("style")) {
-                this.sprite.removeAttribute("style"); //
-            }
+            this.body.style.removeProperty("bottom");
         }, 0.2 * 1000);
     }
     
-    hide() {
-        if (this.el.matches(".frozen")) {
-            this.el.style.removeProperty("filter");
-            if (this.dir) {
-                this.el.style.removeProperty(this.dir);
-                this.dir = null;
-            }
-            setTimeout(() => {
-                this.el.classList.remove("frozen");
+    hide(hideDir) {
+        if (this.hideDir) {
+            this.el.style.removeProperty(hideDir ?? this.hideDir);
+            this.hideDir = false;
+            this.unhideTimeout = setTimeout(() => {
+                this.el.classList.remove("hidden");
             }, 0.8 * 1000);
         } else {
-            this.el.classList.add("frozen");
-            this.idle();
-            this.el.style.filter = "opacity(0)";
+            clearTimeout(this.unhideTimeout);
+            this.el.classList.add("hidden");
+
             const rect = this.el.getBoundingClientRect();
-            const terms = {
-                right: body.offsetWidth - rect.right,
-                bottom: body.offsetHeight - rect.bottom,
-                left: rect.left
-            };
-            const [dir, offset, sizeAxis] = Array.from(Object.entries(terms), (term, i) => {
-                return term.concat(["width", "height"][i % 2]);
-            }).sort((prev, next) => prev[1] - next[1])[0];
-            console.log({dir, offset, sizeAxis})
+            if (!hideDir) {
+                const rightOffset = body.offsetWidth - rect.right;
+                const leftLower = rect.left < rightOffset;
+                hideDir = leftLower ? "left" : "right";
+            }
+            const onX = ["left", "right"].includes(hideDir);
+            const subtract = ["bottom", "right"].includes(hideDir);
+            const offsetAxis = onX ? "offsetWidth" : "offsetHeight";
+            const offset = body[offsetAxis] * subtract - rect[hideDir];
+
             void this.el.offsetWidth;
-            this.el.style[dir] = `-${offset + rect[sizeAxis]}px`;
-            this.dir = dir;
+            const dimension = onX ? "width" : "height";
+            this.el.style[hideDir] = `-${offset + rect[dimension]}px`;
+            this.hideDir = hideDir;
         }
     }
     
